@@ -82,7 +82,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Navigation and devices
 
-48. As a visitor, I want a navigation bar with Projects, Education, About, CV and language, so that I can reach anything directly.
+48. As a visitor, I want a navigation bar with Projects, Education, About, CV, LinkedIn and language, so that I can reach anything directly.
 49. As a phone visitor, I want the navigation to collapse into a menu button, so that it fits my screen.
 50. As a phone visitor, I want still halftone pictures instead of morphing dots, so that the page is smooth and saves battery.
 51. As a keyboard user, I want to see what is focused and reach everything, so that I can use the site without a mouse.
@@ -124,7 +124,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Homepage
 
-Order: hero, Scenes, link to all Projects, About, Experience, Education (ending with Honors), Contact. Navigation: name, Projects, Education, About, CV, EN/FR.
+Order: hero, Scenes, link to all Projects, About, Experience, Education (ending with Honors), Contact. Navigation: name, Projects, Education, About, CV, LinkedIn (once Francesca supplies it, ticket 11), EN/FR.
 
 ### Hero (settled by the prototype: variant A, "Toolpath")
 

@@ -20,7 +20,7 @@ Spec: "Homepage", "Language and look" and "Navigation and devices" user stories.
 
 **2026-12-09, done.** Built on `main`. Notes for later tickets:
 
-- The header lives in the root layout (`app/components/Header.tsx`), so new pages get it for free. Add the Projects (04), Education and About (09) links inside its `<nav>`.
-- The phone menu is the browser's native popover: it works before any script loads, and closes itself on Escape, a tap outside, or a navigation.
+- The header lives in the root layout (`app/components/Header.tsx`), so new pages get it for free. Add the Projects (04), Education and About (09) links inside its `<nav>`. The spec's Project page header also has "a link back to the Scenes": ticket 04 needs to give the shared header a way to show it on Project pages only.
+- The phone menu is the browser's native popover: it works before any script loads, and closes itself on Escape, a tap outside, a navigation, or when the window widens past 760 px.
 - The "not found" page is prerendered once and served at every bad address, so it stays in English whatever the address and shows no language switch (its own text is bilingual). Anything that reads the language must use `useLang()`, not the address, or the French 404 breaks.
 - The CV address comes from `cvUrl(lang)` in `app/cv.ts`; ticket 10's Contact links should use it too. Ticket 11 replaces `public/cv/francesca-camarena-cv-{en,fr}.pdf` under the same names.

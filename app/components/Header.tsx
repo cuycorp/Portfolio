@@ -10,6 +10,8 @@ const LABELS = {
 } as const
 
 const MENU_ID = 'site-menu'
+/** Where the links leave the menu for the bar: Tailwind's md breakpoint, set in app.css. */
+const WIDE = '(min-width: 47.5rem)'
 
 /**
  * The header every page shares: the name (to the top of the homepage), then the
@@ -24,13 +26,22 @@ export function Header() {
   const lang = useLang()
   const t = LABELS[lang]
   const notFound = useIsNotFound()
-  const menu = useRef<HTMLElement>(null)
+  const menuPanel = useRef<HTMLElement>(null)
   const { key } = useLocation()
+  const foldMenu = () => {
+    if (menuPanel.current?.matches(':popover-open')) menuPanel.current.hidePopover()
+  }
 
   // A link inside the open menu leads somewhere new: fold the menu away.
+  useEffect(foldMenu, [key])
+
+  // An open menu would float over the bar once the window is wide enough to show the
+  // links in it (a rotated tablet, a widened window), so fold it away then too.
   useEffect(() => {
-    if (menu.current?.matches(':popover-open')) menu.current.hidePopover()
-  }, [key])
+    const wide = matchMedia(WIDE)
+    wide.addEventListener('change', foldMenu)
+    return () => wide.removeEventListener('change', foldMenu)
+  }, [])
 
   return (
     <header className="flex items-center justify-between gap-6 px-[4vw] py-5">
@@ -41,7 +52,7 @@ export function Header() {
         {t.menu}
       </button>
       <nav
-        ref={menu}
+        ref={menuPanel}
         id={MENU_ID}
         popover="auto"
         aria-label={t.nav}

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import { LANG_NAMES, inLanguage, langOf, otherLangs } from '../i18n'
+import { LANG_NAMES, inLanguage, otherLangs, useLang } from '../i18n'
 
 /**
  * "EN / FR": the language being read, then a link to the page being read in each other
@@ -7,7 +7,7 @@ import { LANG_NAMES, inLanguage, langOf, otherLangs } from '../i18n'
  */
 export function LanguageSwitch() {
   const { pathname, hash } = useLocation()
-  const current = langOf(pathname)
+  const current = useLang()
   return (
     <span className="flex gap-2">
       <span aria-hidden="true" className="font-semibold">{current.toUpperCase()}</span>

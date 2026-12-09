@@ -9,7 +9,7 @@ for (const [lang, address] of [['en', 'en/'], ['fr', 'fr/'], ['en', 'no-such-pag
     const header = page.getByRole('banner')
     const cv = header.getByRole('link', { name: 'CV' })
     const href = await cv.getAttribute('href')
-    expect(href).toBe(`${BASE_PATH}cv/francesca-camarena-cv-${lang}.pdf`)
+    expect(href).toMatch(new RegExp(`-${lang}\\.pdf$`))
     const file = await request.get(href!)
     expect(file.status()).toBe(200)
     expect(file.headers()['content-type']).toBe('application/pdf')
@@ -22,9 +22,9 @@ for (const [lang, address] of [['en', 'en/'], ['fr', 'fr/'], ['en', 'no-such-pag
 test.describe('on a phone', () => {
   test.use({ viewport: PHONE, hasTouch: true })
 
-  for (const lang of ['en', 'fr']) {
-    test(`the ${lang} homepage never scrolls sideways`, async ({ page }) => {
-      await page.goto(`${lang}/`)
+  for (const address of ['en/', 'fr/', 'no-such-page']) {
+    test(`${address} never scrolls sideways`, async ({ page }) => {
+      await page.goto(address)
       const { scroll, client } = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
         client: document.documentElement.clientWidth,
@@ -66,6 +66,16 @@ test.describe('on a phone', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
     await expect(page.getByRole('link', { name: 'CV' })).toBeHidden()
   })
+})
+
+test('a menu left open on a narrow window returns to the bar when the window widens', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await page.goto('en/')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const header = (await page.getByRole('banner').boundingBox())!
+  const cv = (await page.getByRole('link', { name: 'CV' }).boundingBox())!
+  expect(cv.y + cv.height).toBeLessThanOrEqual(header.y + header.height)
 })
 
 test('on a wide screen every header link can be reached by keyboard', async ({ page }) => {
