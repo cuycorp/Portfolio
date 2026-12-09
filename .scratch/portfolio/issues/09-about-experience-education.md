@@ -16,3 +16,15 @@ Spec: "Background and contact" user stories, "Content", "Facts for the first ver
 - [ ] Text drafted from the CV (in the git-ignored raw media folder, only in Francesca's main checkout) without inventing facts. Never copy the phone number anywhere.
 - [ ] The header gains About and Education links that scroll to these sections, from any page.
 - [ ] Tests: the three sections appear in both languages with JavaScript off; the header links reach them from a Project page.
+
+## Comments
+
+**2026-12-09, Francesca's own About text.** Use it for the About paragraph, edited lightly for length and English ("planified" → "planned", "Ecole 42" → "École 42"), and translate it for French. The homepage's link-preview description was condensed from it.
+
+> I’m a mechatronics engineer building at the intersection of robotics, software, and AI. My background spans automation, consulting, and innovation projects, where I learned to approach complex systems from both a technical and user-centered perspective.
+>
+> I’m building a modern robot learning platform, and a collaborative platform that seeks to help engineering teams understand their LLM spending and optimize its usage. I’m particularly interested in robot learning, sim-to-real deployment, and building systems that can move from experimentation to reliable execution in the real world.
+>
+> My engineering background taught me to understand systems deeply, leverage the state of the art, and design planified solutions. Software and robotics have taught me to execute, deploy, and use failure as feedback. I enjoy working on technical problems while collaborating with people from different backgrounds. I’ve learned through my education in Ecole 42 and open-source communities how much further a project can go when knowledge and complementary skills are shared.
+>
+> Now I’m living in Paris, building in the software and embodied AI space and continuously learning along the way.

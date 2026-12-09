@@ -1,3 +1,8 @@
 .playwright-mcp/
 media/
 prototype/
+node_modules/
+build/
+.react-router/
+test-results/
+playwright-report/
