@@ -4,12 +4,13 @@
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
+import { BASE_PATH, PREVIEW_PORT } from '../site.config.ts'
 
 const root = process.argv[2] ?? 'build/client'
-const port = Number(process.argv[3] ?? 4173)
-const base = process.env.BASE_PATH ?? '/Portfolio/'
+const port = PREVIEW_PORT
+const base = BASE_PATH
 
-const TYPES = {
+const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.pdf': 'application/pdf', '.data': 'text/x-script',
@@ -19,7 +20,7 @@ const isFile = (p) => stat(p).then((s) => s.isFile(), () => false)
 const isDir = (p) => stat(p).then((s) => s.isDirectory(), () => false)
 
 async function send(res, status, file) {
-  res.writeHead(status, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
+  res.writeHead(status, { 'content-type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream' })
   res.end(await readFile(file))
 }
 

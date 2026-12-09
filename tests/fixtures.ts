@@ -7,11 +7,11 @@ export const test = base.extend<{ quietConsole: void }>({
       const errors: string[] = []
       // A "not found" page is served with status 404, and Chrome logs that as an error.
       // Only that is expected: a missing script, style or font still fails the test.
-      const pages = new Set<string>()
-      page.on('response', (r) => r.request().isNavigationRequest() && pages.add(r.url()))
+      const navigatedUrls = new Set<string>()
+      page.on('response', (r) => r.request().isNavigationRequest() && navigatedUrls.add(r.url()))
       page.on('console', (m) => {
         if (m.type() !== 'error') return
-        if (m.text().startsWith('Failed to load resource') && pages.has(m.location().url)) return
+        if (m.text().startsWith('Failed to load resource') && navigatedUrls.has(m.location().url)) return
         errors.push(m.text())
       })
       page.on('pageerror', (e) => errors.push(e.message))

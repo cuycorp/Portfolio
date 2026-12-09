@@ -19,5 +19,7 @@ export default {
     }
     await rename(join(client, '404', 'index.html'), join(client, '404.html'))
     await rm(join(client, '404'), { recursive: true })
+    // Every page is prerendered, so React Router's fallback for unknown pages is never used.
+    await rm(join(client, '__spa-fallback.html'), { force: true })
   },
 } satisfies Config

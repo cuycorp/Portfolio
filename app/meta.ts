@@ -1,19 +1,19 @@
 import type { MetaDescriptor } from 'react-router'
-import { LANGS, inLanguage, langOf } from './i18n'
+import { DEFAULT_LANG, LANGS, inLanguage, langOf } from './i18n'
 
 const OG_LOCALE = { en: 'en_GB', fr: 'fr_FR' } as const
 
 /** Full public address of a path inside the site, e.g. "/en/" -> https://.../Portfolio/en/ */
-export const absolute = (pathname: string) => __SITE_URL__ + pathname.replace(/^\//, '')
+export const absoluteUrl = (pathname: string) => __SITE_URL__ + pathname.replace(/^\//, '')
 
 /**
  * Everything a page needs in its <head>: title, description, the link preview shown
  * when the address is pasted into LinkedIn or a chat, and pointers to its versions in
- * the other languages.
+ * every language.
  */
 export function pageMeta({ pathname, title, description }: { pathname: string; title: string; description: string }): MetaDescriptor[] {
   const lang = langOf(pathname)
-  const url = absolute(pathname)
+  const url = absoluteUrl(pathname)
   return [
     { title },
     { name: 'description', content: description },
@@ -25,7 +25,8 @@ export function pageMeta({ pathname, title, description }: { pathname: string; t
     { property: 'og:locale', content: OG_LOCALE[lang] },
     { name: 'twitter:card', content: 'summary' },
     { tagName: 'link', rel: 'canonical', href: url },
-    ...LANGS.filter((l) => l !== lang).map((l) => ({ tagName: 'link', rel: 'alternate', hrefLang: l, href: absolute(inLanguage(pathname, l)) })),
-    { tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: absolute(inLanguage(pathname, 'en')) },
+    // Every version, this one included, as search engines expect.
+    ...LANGS.map((l) => ({ tagName: 'link', rel: 'alternate', hrefLang: l, href: absoluteUrl(inLanguage(pathname, l)) })),
+    { tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: absoluteUrl(inLanguage(pathname, DEFAULT_LANG)) },
   ]
 }
