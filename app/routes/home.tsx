@@ -1,4 +1,3 @@
-import { LanguageSwitch } from '../components/LanguageSwitch'
 import { HOME_META } from '../content/home'
 import { langOf } from '../i18n'
 import { pageMeta } from '../meta'
@@ -9,13 +8,8 @@ export const meta = ({ location }: Route.MetaArgs) =>
 
 export default function Home() {
   return (
-    <>
-      <header className="flex justify-end p-6">
-        <LanguageSwitch />
-      </header>
-      <main className="grid min-h-[80svh] place-items-center p-8">
-        <h1 className="text-4xl font-semibold">Francesca Camarena.</h1>
-      </main>
-    </>
+    <main className="grid min-h-[80svh] place-items-center p-8">
+      <h1 className="text-4xl font-semibold">Francesca Camarena.</h1>
+    </main>
   )
 }

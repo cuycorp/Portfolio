@@ -2,4 +2,26 @@
 
 @theme {
   --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  /* Phones and tablets in portrait get the one-column layout below this width (spec). */
+  --breakpoint-md: 47.5rem; /* 760px */
+
+  /* The site has one look, Night: light lettering on near-black (Francesca's decision). */
+  --color-page: #050607;
+  --color-ink: #f3f4f2; /* main lettering */
+  --color-muted: #a9aeb4; /* secondary text */
+}
+
+@layer base {
+  :root {
+    color-scheme: dark; /* scrollbars and form fields match */
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
 }

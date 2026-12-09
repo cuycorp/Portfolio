@@ -70,19 +70,19 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 39. As Francesca, I want spam kept out of my messages, so that I only read real ones.
 40. As Francesca, I want my phone number to appear nowhere on the site, including inside the CV files, so that I do not get spam calls.
 
-### Language and theme
+### Language and look
 
 41. As a visitor, I want English by default, so that the page works for most employers.
 42. As a French-speaking visitor, I want to switch to French and stay on the same page, so that I do not lose my place.
 43. As a French-speaking visitor, I want English text wherever a translation is missing, so that no page is blank or broken.
-44. As a visitor, I want Day or Night to follow my system on my first visit, so that the page suits my screen.
-45. As a returning visitor, I want my Day or Night choice remembered, so that I only choose once.
-46. As a visitor, I want no flash of the wrong theme while the page loads, so that the site feels polished.
-47. As a visitor in Day, I want dark ink dots on off-white, so that the Scenes look like printed halftone.
+44. As a visitor, I want the site to look the same whatever my system's light or dark setting, so that everyone sees its one, deliberate look: Night, light lettering on near-black.
+45. (Withdrawn 2026-12-09: there is no Day theme to choose, see "Colours".)
+46. (Withdrawn 2026-12-09: with one theme, no wrong theme can flash.)
+47. (Withdrawn 2026-12-09: Day, ink dots on off-white, was dropped.)
 
 ### Navigation and devices
 
-48. As a visitor, I want a navigation bar with Projects, Education, About, CV, language and theme, so that I can reach anything directly.
+48. As a visitor, I want a navigation bar with Projects, Education, About, CV and language, so that I can reach anything directly.
 49. As a phone visitor, I want the navigation to collapse into a menu button, so that it fits my screen.
 50. As a phone visitor, I want still halftone pictures instead of morphing dots, so that the page is smooth and saves battery.
 51. As a keyboard user, I want to see what is focused and reach everything, so that I can use the site without a mouse.
@@ -124,7 +124,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Homepage
 
-Order: hero, Scenes, link to all Projects, About, Experience, Education (ending with Honors), Contact. Navigation: name, Projects, Education, About, CV, EN/FR, Day/Night.
+Order: hero, Scenes, link to all Projects, About, Experience, Education (ending with Honors), Contact. Navigation: name, Projects, Education, About, CV, EN/FR.
 
 ### Hero (settled by the prototype: variant A, "Toolpath")
 
@@ -144,7 +144,7 @@ Order: hero, Scenes, link to all Projects, About, Experience, Education (ending 
 - Order and Accent Colours: Robot Playground `#FF6A2B`, Textile Inspection `#4F5BFF`, Tokenscope `#1ED98A`.
 - One fixed full-screen 2D canvas sits behind the text, over a sparse drifting starfield. The picture starts on the right and swaps sides each Scene. The text scrolls past on the other side.
 - **Pictures:** Textile Inspection uses the photo of the camera on its machine. The other two use a generated placeholder (the Project name in large letters over an accent-coloured shape) until real images arrive.
-- **Colours:** Night is light lettering and accent-tinted dots on near-black. Day is dark ink lettering and accent dots on off-white. For photos, bright areas get the big dots in Night, and dark areas do in Day.
+- **Colours:** the site has one look, Night: light lettering and accent-tinted dots on near-black, whatever the visitor's system prefers. For photos, bright areas get the big dots. (Francesca's decision, 2026-12-09: the Day theme and its switch were dropped. The prototype's Day branches need not be ported.)
 - **The morph is a pure function of one number**, from the prototype: `p` is 0 at the hero, 1 to N at each Scene, and N+1 after the last. Scroll position alone sets `p`, which is what makes it reversible.
 - **Pairing:** all pictures are padded to the same number of dots. Dots pair with neighbours by sorting both pictures along a Z-order curve, so they travel short distances and leave almost together (12% stagger).
 
@@ -216,7 +216,7 @@ What to cover:
 - **Scenes:** appear in order; a click on each opens the right Project, including straight after a morph; coming back lands on the same Scene; "View project" works by keyboard.
 - **Hero:** shows the name; the word changes; the name does not move.
 - **Language:** switching keeps the same page; missing French falls back to English.
-- **Theme:** follows the system at first; a choice survives a reload.
+- **Look:** Night on both a light and a dark system.
 - **Phones:** Scenes are still; no sideways scrolling; the menu opens.
 - **Contact:** required fields are enforced; success and failure are both shown, and a failure keeps the text. The form service is always faked, so tests never send real messages.
 - **Project pages:** sections in order, empty ones absent, previous and next wrap around.

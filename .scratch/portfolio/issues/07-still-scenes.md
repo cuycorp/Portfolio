@@ -12,7 +12,7 @@ Spec: "Scenes (settled by the prototype: variant A)", "Phones and motion". Port 
 - [ ] The picture starts on the right and swaps sides each Scene; the text sits on the other side.
 - [ ] Pictures: Textile Inspection uses the photo of the camera on its machine; the others use the generated placeholder from ticket 05.
 - [ ] Halftone: 5 px spacing in staggered rows; largest radius 0.33 × spacing; a dot's area follows brightness.
-- [ ] Night: accent-tinted dots and light lettering on near-black, bright areas get the big dots. Day: accent dots and dark ink lettering on off-white, dark areas get the big dots.
+- [ ] Accent-tinted dots and light lettering on near-black (Night, the site's only look); bright areas get the big dots.
 - [ ] Clicking anywhere on a Scene opens its Project. Each Scene also has a real "View project" link, reachable by keyboard. A modified click opens a new tab.
 - [ ] Returning from a Project lands on the Scene the visitor left.
 - [ ] The halftone drawing can be reused for other pictures (ticket 10 draws Francesca's name with it).

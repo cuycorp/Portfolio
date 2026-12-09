@@ -2,6 +2,7 @@ import '@fontsource/instrument-sans/latin-400.css'
 import '@fontsource/instrument-sans/latin-600.css'
 import './app.css'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
+import { Header } from './components/Header'
 import { useLang } from './i18n'
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -24,5 +25,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />
+  return (
+    <>
+      <Header />
+      <Outlet />
+    </>
+  )
 }

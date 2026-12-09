@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router'
+import { useLocation, useMatches } from 'react-router'
 
 export const LANGS = ['en', 'fr'] as const
 export type Lang = (typeof LANGS)[number]
@@ -24,4 +24,18 @@ export function inLanguage(pathname: string, lang: Lang): string {
   return `/${lang}/${tail.join('/')}`.replace(/\/{2,}/g, '/')
 }
 
-export const useLang = () => langOf(useLocation().pathname)
+/** Route id of the "not found" page (see routes.ts). */
+export const NOT_FOUND_ROUTE = 'not-found'
+
+/**
+ * Whether the "not found" page is showing. It is prerendered once and served at every bad
+ * address, so it cannot follow the address's language: it stays in the default one, and
+ * its own text offers both.
+ */
+export const useIsNotFound = () => useMatches().some((m) => m.id === NOT_FOUND_ROUTE)
+
+/** The language of the page being shown. */
+export function useLang(): Lang {
+  const { pathname } = useLocation()
+  return useIsNotFound() ? DEFAULT_LANG : langOf(pathname)
+}
