@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-Spec: "Hero (settled by the prototype: variant A, 'Toolpath')". The prototype on the branch `prototype/hero-scenes` shows how the reserved width was measured.
+Spec: "Hero (settled by the prototype: variant A, 'Toolpath')". Port the word-width measurement and the roll from the prototype on the branch `prototype/hero-scenes`; drop the other font sets, the swap and type modes, and the Tune settings.
 
 - [ ] Typefaces, self-hosted: Instrument Sans 600 for the name; Monoton, Tourney 700 and Sixtyfour for the three words, scaled so they look the same size.
 - [ ] Name and word share one centred line; on phones the word sits centred below the name.

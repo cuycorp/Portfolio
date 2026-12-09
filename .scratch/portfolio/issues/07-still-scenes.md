@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-Spec: "Scenes (settled by the prototype: variant A)", "Phones and motion".
+Spec: "Scenes (settled by the prototype: variant A)", "Phones and motion". Port the halftone sampling and the placeholder pictures from the prototype on the branch `prototype/hero-scenes`; drop variants B and C and the Tune settings.
 
 - [ ] Scenes appear in the Featured order, one per Featured Project, read from the content folders.
 - [ ] The picture starts on the right and swaps sides each Scene; the text sits on the other side.

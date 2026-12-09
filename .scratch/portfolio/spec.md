@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 
-Vocabulary follows `GLOSSARY.md`. The stack follows ADR-0001. The design was settled by a prototype, kept on the branch `prototype/hero-scenes`: read it for reference, but rewrite rather than copy it.
+Vocabulary follows `GLOSSARY.md`. The stack follows ADR-0001. The design was settled by a prototype, kept on the branch `prototype/hero-scenes`: port its settled algorithms (the halftone dot engine, the neighbour pairing, the scroll-driven morph, the word-width measurement) with their settings, and drop everything that served the exploration: the variants B and C, the other font sets, the Tune panel, settings in the address bar, and its home-made router.
 
 ## Problem Statement
 

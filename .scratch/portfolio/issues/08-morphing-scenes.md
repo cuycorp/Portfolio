@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-Spec: "Scenes (settled by the prototype: variant A)". The prototype's dot engine and pairing on the branch `prototype/hero-scenes` hold the settled behaviour; rewrite rather than copy.
+Spec: "Scenes (settled by the prototype: variant A)". Port the prototype's dot engine, neighbour pairing and scroll-to-`p` mapping from the branch `prototype/hero-scenes`, with the settings above; drop the variants, the trigger morph, the other pairings, the Tune panel and the frame-rate readout.
 
 - [ ] One fixed full-screen 2D canvas behind the text, over a sparse drifting starfield.
 - [ ] The morph is a pure function of one number `p`, set by scroll position alone: 0 at the hero, 1 to N at each Scene, N+1 after the last. That is what makes it reversible.
