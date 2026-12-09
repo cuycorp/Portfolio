@@ -2,6 +2,8 @@
 
 Status: needs-info
 
+Blocked by: 10 (Contact section, without the form), and Francesca's choice below. Does not block going live (11).
+
 Spec: `.scratch/portfolio/spec.md`, "Contact" section.
 
 ## Question
