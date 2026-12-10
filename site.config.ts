@@ -6,3 +6,10 @@ export const BASE_PATH = process.env.BASE_PATH ?? '/Portfolio/'
 
 /** Port of the local server that serves the build as GitHub Pages would. */
 export const PREVIEW_PORT = 4173
+
+/**
+ * The folder holding one folder per Project, and the folder the build writes to. Tests
+ * override both to build the site from fixture Projects without touching the real one.
+ */
+export const PROJECTS_DIR = process.env.PROJECTS_DIR ?? 'content/projects'
+export const BUILD_DIR = process.env.BUILD_DIR ?? 'build'

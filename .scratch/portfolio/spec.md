@@ -196,7 +196,7 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 | Project | Role | Team | Year | Links |
 |---|---|---|---|---|
 | Robot Playground | Solo | 1 | To be supplied | To be supplied |
-| Textile Inspection | System design and lead | 3 | 2019–2020, Creditex | None |
+| Textile Inspection | System design and lead | 3 | 2021–2022, Creditex (Francesca's correction, 2026-12-10; the CV says 2019–2020) | None |
 | Tokenscope | Frontend, backend, UI design | 4 | 2026–present, École 42 | The team's GitHub repository |
 
 - **Experience:** Management Solutions, UN World Food Programme, Andes Technology, Creditex (from the CV).
@@ -249,9 +249,12 @@ Francesca will supply these in a later session. None of this blocks building. Th
 - Robot Playground: year, tools, links, pictures, and its Story.
 - Tokenscope: tools, pictures, and the missing Story sections.
 - Textile Inspection: the Problem, Constraints and Testing sections.
+- Whether the CV's Creditex dates (2019–2020) should also read 2021–2022, for Experience (ticket 09) and the CV files (ticket 11).
 - LinkedIn address, a GoatCounter account, and an answer to `issues/01` (how the contact form sends messages).
 
 ### Privacy
 
 - **Never commit the raw media folder as a whole.** It holds someone else's internship report with their contact details, and a CV with a phone number. Copy chosen photos one at a time, with location data stripped. Files stay in git's history even after deletion.
 - Do not use that report as a source for the Textile Inspection Story unless Francesca confirms its author agrees.
+- (Francesca's decision, 2026-12-10.) The report may be used as background only: to understand the system, described as the team's work. What Francesca did herself comes only from her CV. Its author, his contact details and his weekly tasks never appear on the site.
+- The Textile Inspection demo video was uploaded by a classmate. Only pictures without people's faces are published, whether photos or frames from the video (Francesca's decision, 2026-12-10).

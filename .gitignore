@@ -3,6 +3,8 @@ media/
 prototype/
 node_modules/
 build/
+build-fixtures/
+build-broken/
 .react-router/
 test-results/
 playwright-report/

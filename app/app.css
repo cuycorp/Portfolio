@@ -25,3 +25,30 @@
     outline-offset: 4px;
   }
 }
+
+/* A Story section's text, written in Markdown by Francesca. The Project's Accent Colour
+   only marks links: it never colours the text itself, which would lack contrast. */
+@layer components {
+  .story > * + * {
+    margin-top: 1em;
+  }
+  .story a {
+    text-decoration: underline 2px var(--accent, currentColor);
+    text-underline-offset: 4px;
+  }
+  .story ul {
+    list-style: disc;
+    padding-left: 1.25em;
+  }
+  .story ol {
+    list-style: decimal;
+    padding-left: 1.25em;
+  }
+  .story h3 {
+    font-weight: 600;
+    font-size: 1.25em;
+  }
+  .story strong {
+    font-weight: 600;
+  }
+}

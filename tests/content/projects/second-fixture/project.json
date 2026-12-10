@@ -1,0 +1,12 @@
+{
+  "accent": "#1ED98A",
+  "featured": false,
+  "order": 2,
+  "role": "Fixture role",
+  "tools": ["Tool C"],
+  "team": 4,
+  "year": "2025",
+  "company": "Fixture Company",
+  "hero": { "file": "picture.jpg", "alt": "A green rectangle" },
+  "scene": "picture.jpg"
+}

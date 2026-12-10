@@ -7,7 +7,7 @@ import { extname, join, normalize } from 'node:path'
 import { BASE_PATH, PREVIEW_PORT } from '../site.config.ts'
 
 const root = process.argv[2] ?? 'build/client'
-const port = PREVIEW_PORT
+const port = Number(process.argv[3] ?? PREVIEW_PORT)
 const base = BASE_PATH
 
 const CONTENT_TYPES = {

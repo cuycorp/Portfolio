@@ -1,0 +1,210 @@
+// Reads the Projects from their folders, at build time only. Each folder under
+// PROJECTS_DIR is one Project, and its name is the Project's address:
+//
+//   project.json   metadata (see METADATA below)
+//   en.md          the Story in English: a "# Title", a one-paragraph summary, then
+//                  "## Section" headings from SECTION_HEADINGS, in any order
+//   fr.md          the same in French, optional: the English is shown in its place
+//   *.jpg ...      media, referenced by file name from project.json and the Markdown
+//
+// Anything wrong throws a ContentError naming the file, which fails the build.
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
+import { marked, type Token, type Tokens } from 'marked'
+import { z } from 'zod'
+import { PROJECTS_DIR } from '../../site.config.ts'
+import { DEFAULT_LANG, LANGS, type Lang } from '../i18n.ts'
+import { SECTION_HEADINGS, SECTION_KEYS, type SectionKey } from './sections.ts'
+
+export class ContentError extends Error {
+  constructor(file: string, problem: string) {
+    super(`${relative(process.cwd(), file)}: ${problem}`)
+    this.name = 'ContentError'
+  }
+}
+
+/** Text that is the same in every language ("Python"), or written per language. */
+const Localized = z.union([
+  z.string().trim().min(1),
+  z.strictObject({ en: z.string().trim().min(1), fr: z.string().trim().min(1).optional() }),
+])
+type Localized = z.infer<typeof Localized>
+
+const MediaFile = z
+  .string()
+  .regex(/^[\w.-]+\.(jpe?g|png|webp|avif|gif|mp4|webm)$/i, 'must be the name of an image or video in the folder')
+
+const METADATA = z
+  .strictObject({
+    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be a colour like "#4F5BFF"'),
+    featured: z.boolean(),
+    order: z.number().int(),
+    role: Localized,
+    tools: z.array(Localized).min(1),
+    team: z.number().int().min(1),
+    year: Localized,
+    company: Localized.optional(),
+    school: Localized.optional(),
+    links: z.array(z.strictObject({ label: Localized, url: z.url() })).optional(),
+    hero: z.strictObject({ file: MediaFile, alt: Localized }),
+    scene: MediaFile,
+  })
+  .refine((m) => !(m.company && m.school), { message: 'give a company or a school, not both' })
+type Metadata = z.infer<typeof METADATA>
+
+export type Image = { file: string; alt: string }
+export type Section = { key: SectionKey; html: string; image?: Image }
+export type Story = { title: string; summary: string; sections: Section[] }
+
+/** A Project as read from its folder, in every language it was written in. */
+export type Project = { slug: string; dir: string; meta: Metadata; stories: Partial<Record<Lang, Story>> }
+
+/** A Project as one language shows it: plain data, ready for a page. */
+export type ProjectView = ReturnType<typeof viewIn>
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/** Every Project, in their chosen order. */
+export function loadProjects(projectsDir = PROJECTS_DIR): Project[] {
+  const root = resolve(projectsDir)
+  if (!existsSync(root)) throw new ContentError(root, 'the Projects folder does not exist')
+  const projects = readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => loadProject(join(root, entry.name)))
+  const byOrder = new Map<number, string>()
+  for (const p of projects) {
+    const other = byOrder.get(p.meta.order)
+    if (other) throw new ContentError(join(p.dir, 'project.json'), `"order" ${p.meta.order} is already used by ${other}`)
+    byOrder.set(p.meta.order, p.slug)
+  }
+  return projects.sort((a, b) => a.meta.order - b.meta.order)
+}
+
+function loadProject(dir: string): Project {
+  const slug = dir.split(/[/\\]/).pop()!
+  if (!SLUG.test(slug)) {
+    throw new ContentError(dir, 'a Project folder is its address: use lowercase letters, digits and hyphens, like "textile-inspection"')
+  }
+  const meta = readMetadata(join(dir, 'project.json'))
+  const stories: Project['stories'] = {}
+  for (const lang of LANGS) {
+    const file = join(dir, `${lang}.md`)
+    if (existsSync(file)) stories[lang] = readStory(file, lang)
+    else if (lang === DEFAULT_LANG) throw new ContentError(file, `every Project needs its ${lang}.md`)
+  }
+  for (const file of mediaFiles(meta, stories)) {
+    if (!existsSync(join(dir, file))) throw new ContentError(join(dir, file), 'this media file is used but missing')
+  }
+  return { slug, dir, meta, stories }
+}
+
+function readMetadata(file: string): Metadata {
+  if (!existsSync(file)) throw new ContentError(file, 'every Project needs one')
+  let json: unknown
+  try {
+    json = JSON.parse(readFileSync(file, 'utf8'))
+  } catch (e) {
+    throw new ContentError(file, `not valid JSON (${(e as Error).message})`)
+  }
+  const parsed = METADATA.safeParse(json)
+  if (!parsed.success) throw new ContentError(file, '\n' + z.prettifyError(parsed.error))
+  return parsed.data
+}
+
+/** The media files a Project uses, each once. */
+export function mediaFiles(meta: Metadata, stories: Project['stories']): string[] {
+  const inText = Object.values(stories).flatMap((s) => s.sections.flatMap((sec) => (sec.image ? [sec.image.file] : [])))
+  return [...new Set([meta.hero.file, meta.scene, ...inText])]
+}
+
+function readStory(file: string, lang: Lang): Story {
+  const fail = (problem: string) => new ContentError(file, problem)
+  const tokens = marked.lexer(readFileSync(file, 'utf8')).filter((t) => t.type !== 'space')
+
+  const first = tokens.shift()
+  if (first?.type !== 'heading' || first.depth !== 1) throw fail('it must start with the title, as a "# " heading')
+  const title = plainText(first.tokens)
+
+  const intro = takeUntilSection(tokens)
+  if (intro.length !== 1 || intro[0].type !== 'paragraph') {
+    throw fail('after the title comes the summary: exactly one paragraph, before any "## " heading')
+  }
+  const summary = plainText((intro[0] as Tokens.Paragraph).tokens)
+
+  const headings = SECTION_HEADINGS[lang]
+  const found = new Map<SectionKey, Section>()
+  while (tokens.length > 0) {
+    const heading = tokens.shift() as Tokens.Heading
+    if (heading.depth === 1) throw fail(`there can be only one "# " title, but "# ${heading.text}" is a second one`)
+    const key = SECTION_KEYS.find((k) => headings[k].toLowerCase() === heading.text.trim().toLowerCase())
+    if (!key) {
+      throw fail(`unknown heading "## ${heading.text}". Story headings in ${lang}.md are: ${SECTION_KEYS.map((k) => headings[k]).join(', ')}`)
+    }
+    if (found.has(key)) throw fail(`the heading "## ${heading.text}" appears twice`)
+    const section = readSection(key, takeUntilSection(tokens), fail)
+    // A heading with nothing under it is an empty section: it is left out of the page.
+    if (section.html || section.image) found.set(key, section)
+  }
+  return { title, summary, sections: SECTION_KEYS.flatMap((k) => found.get(k) ?? []) }
+}
+
+/** Removes and returns the tokens before the next "#" or "##" heading. */
+function takeUntilSection(tokens: Token[]): Token[] {
+  const end = tokens.findIndex((t) => t.type === 'heading' && t.depth <= 2)
+  return tokens.splice(0, end === -1 ? tokens.length : end)
+}
+
+/** A section's text, and the image shown beside it: one on a line of its own. */
+function readSection(key: SectionKey, body: Token[], fail: (problem: string) => Error): Section {
+  let image: Image | undefined
+  const text = body.filter((token) => {
+    const own = token.type === 'paragraph' ? token.tokens?.filter((t) => !(t.type === 'text' && !t.raw.trim())) : undefined
+    if (own?.length !== 1 || own[0].type !== 'image') return true
+    if (image) throw fail(`a section shows one image, but "${key}" has more`)
+    const { href, text: alt } = own[0] as Tokens.Image
+    if (!MediaFile.safeParse(href).success) throw fail(`the image "${href}" must be the name of an image in the folder`)
+    if (!alt.trim()) throw fail(`the image "${href}" needs a description: ![what it shows](${href})`)
+    image = { file: href, alt: alt.trim() }
+    return false
+  })
+  if (JSON.stringify(text).includes('"type":"image"')) {
+    throw fail(`in "${key}", put an image on a line of its own, where it is shown beside the text`)
+  }
+  return { key, html: marked.parser(text).trim(), image }
+}
+
+/** The words of some Markdown, without its markup: for titles, summaries and previews. */
+function plainText(tokens: Token[] = []): string {
+  return tokens
+    .map((t) => ('tokens' in t && t.tokens ? plainText(t.tokens) : 'text' in t ? t.text : ''))
+    .join('')
+    .trim()
+}
+
+const local = (text: Localized, lang: Lang) => (typeof text === 'string' ? text : (text[lang] ?? text.en))
+
+/**
+ * A Project as one language shows it. A Story not written in that language is shown in
+ * English: `textLang` says which language the text is in.
+ */
+export function viewIn(project: Project, lang: Lang) {
+  const { meta, slug } = project
+  const textLang = project.stories[lang] ? lang : DEFAULT_LANG
+  const story = project.stories[textLang]!
+  return {
+    slug,
+    accent: meta.accent,
+    featured: meta.featured,
+    role: local(meta.role, lang),
+    tools: meta.tools.map((t) => local(t, lang)),
+    team: meta.team,
+    year: local(meta.year, lang),
+    company: meta.company && local(meta.company, lang),
+    school: meta.school && local(meta.school, lang),
+    links: (meta.links ?? []).map((l) => ({ label: local(l.label, lang), url: l.url })),
+    hero: { file: meta.hero.file, alt: local(meta.hero.alt, lang) },
+    scene: meta.scene,
+    textLang,
+    ...story,
+  }
+}

@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { cvUrl } from '../cv'
 import { useIsNotFound, useLang } from '../i18n'
 import { LanguageSwitch } from './LanguageSwitch'
 
 const LABELS = {
-  en: { nav: 'Main', menu: 'Menu', cv: 'CV' },
-  fr: { nav: 'Principale', menu: 'Menu', cv: 'CV' },
+  en: { nav: 'Main', menu: 'Menu', projects: 'Projects', cv: 'CV' },
+  fr: { nav: 'Principale', menu: 'Menu', projects: 'Projets', cv: 'CV' },
 } as const
 
 const MENU_ID = 'site-menu'
@@ -20,7 +20,7 @@ const WIDE = '(min-width: 47.5rem)'
  * click outside), and works before any script has loaded. From 760px up the same list
  * is simply shown in the bar.
  *
- * Projects, Education and About join the navigation with the tickets that build them.
+ * Education and About join the navigation with ticket 09, which builds them.
  */
 export function Header() {
   const lang = useLang()
@@ -64,6 +64,9 @@ export function Header() {
           'md:static md:flex md:min-w-0 md:flex-row md:items-center md:gap-8 md:overflow-visible md:border-0 md:bg-transparent md:p-0',
         ].join(' ')}
       >
+        <NavLink to={`/${lang}/projects/`} end className="underline underline-offset-4">
+          {t.projects}
+        </NavLink>
         <a href={cvUrl(lang)} type="application/pdf" hrefLang={lang} className="underline underline-offset-4">
           {t.cv}
         </a>

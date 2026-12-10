@@ -1,0 +1,18 @@
+{
+  "accent": "#4F5BFF",
+  "featured": true,
+  "order": 2,
+  "role": { "en": "System design and team lead", "fr": "Conception du système et direction de l’équipe" },
+  "tools": ["Python", "PLC", { "en": "Machine vision", "fr": "Vision industrielle" }, "Power BI", "Microsoft Project"],
+  "team": 3,
+  "year": "2021–2022",
+  "company": "Creditex",
+  "hero": {
+    "file": "camera-on-machine.jpg",
+    "alt": {
+      "en": "A camera on its mount above the fabric inspection machine, in the textile mill",
+      "fr": "Une caméra sur son support, au-dessus de la machine d’inspection des tissus, dans l’usine textile"
+    }
+  },
+  "scene": "camera-on-machine.jpg"
+}

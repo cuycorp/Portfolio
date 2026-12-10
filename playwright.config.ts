@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 import { BASE_PATH, PREVIEW_PORT } from './site.config.ts'
+import { FIXTURE_BUILD_DIR, FIXTURE_PORT, FIXTURE_PROJECTS_DIR, FIXTURE_SITE } from './tests/fixture-site.ts'
 
 const url = `http://localhost:${PREVIEW_PORT}${BASE_PATH}`
 
@@ -12,10 +13,20 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: url },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: 'npm run preview',
-    url,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'npm run preview',
+      url,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      // The same site, built from fixture Projects (see tests/fixture-site.ts).
+      command: `npm run build && node scripts/serve-pages.mjs ${FIXTURE_BUILD_DIR}/client ${FIXTURE_PORT}`,
+      env: { PROJECTS_DIR: FIXTURE_PROJECTS_DIR, BUILD_DIR: FIXTURE_BUILD_DIR },
+      url: FIXTURE_SITE,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 })

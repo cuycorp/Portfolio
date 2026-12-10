@@ -17,6 +17,13 @@ export function langOf(pathname: string): Lang {
   return LANGS.find((l) => l === first) ?? DEFAULT_LANG
 }
 
+/** The language of a requested address, which includes the site's base path. */
+export function langOfUrl(url: string): Lang {
+  const { pathname } = new URL(url)
+  const base = import.meta.env.BASE_URL
+  return langOf(pathname.startsWith(base) ? '/' + pathname.slice(base.length) : pathname)
+}
+
 /** The same page in another language: "/en/projects/x" becomes "/fr/projects/x". */
 export function inLanguage(pathname: string, lang: Lang): string {
   const [, first, ...rest] = pathname.split('/')
