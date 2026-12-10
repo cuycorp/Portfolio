@@ -29,13 +29,6 @@
         "en": "Two bar charts: estimated cost by provider and model, and input and output tokens for each model",
         "fr": "Deux graphiques en barres : le coût estimé par fournisseur et par modèle, et les jetons d’entrée et de sortie de chaque modèle"
       }
-    },
-    {
-      "file": "light-theme.jpg",
-      "alt": {
-        "en": "The same filters and summary figures in the light theme",
-        "fr": "Les mêmes filtres et chiffres clés dans le thème clair"
-      }
     }
   ]
 }
