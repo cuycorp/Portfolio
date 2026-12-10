@@ -7,6 +7,7 @@ A made-up Project for the tests, never shipped.
 What it achieved.
 
 ![The same rectangle, at the end](picture.jpg)
+![The same rectangle, once more](picture.jpg)
 
 ## Testing
 

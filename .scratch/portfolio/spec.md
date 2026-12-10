@@ -199,7 +199,7 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 | Textile Inspection | System design and lead | 3 | 2021–2022, Creditex (Francesca's correction, 2026-12-10; the CV says 2019–2020) | None |
 | Tokenscope | Frontend, backend, UI design | 4 | 2026–present, École 42 | The team's GitHub repository |
 
-- **Experience:** Management Solutions, UN World Food Programme, Andes Technology, Creditex (from the CV).
+- **Experience:** Management Solutions, UN World Food Programme, Andes Technology, Creditex (from the CV). Creditex is dated **2021–2022**, not the CV's 2019–2020, both on the site and in the CV files (Francesca's correction, 2026-12-10).
 - **Education:** École 42 (2024–now), Pontifical Catholic University of Peru (2017–2022), Newton College IB Diploma (2015–2016).
 - **Honors:** Harvard Model UN honourable mention (2013); "Selected for a half scholarship to United World College, India: one of 500 applicants chosen across Peru" (2015).
 - The agent drafts all text in both languages from the CV, the interview and the prototype's draft Stories. It must not invent facts: a section without facts is omitted. Francesca reviews the text before it goes live.
@@ -249,7 +249,6 @@ Francesca will supply these in a later session. None of this blocks building. Th
 - Robot Playground: year, tools, links, pictures, and its Story.
 - Tokenscope: tools, pictures, and the missing Story sections.
 - Textile Inspection: the Problem, Constraints and Testing sections.
-- Whether the CV's Creditex dates (2019–2020) should also read 2021–2022, for Experience (ticket 09) and the CV files (ticket 11).
 - LinkedIn address, a GoatCounter account, and an answer to `issues/01` (how the contact form sends messages).
 
 ### Privacy

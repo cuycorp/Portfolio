@@ -8,7 +8,7 @@
 
 Needs from Francesca (spec, "Needed from Francesca"): the English and French CVs without the phone number, a review of all text in both languages, a GoatCounter account, the LinkedIn address, and access to the repository's settings.
 
-- [ ] The real English and French CVs replace the placeholders. A test checks that no CV file contains a phone number.
+- [ ] The real English and French CVs replace the placeholders. A test checks that no CV file contains a phone number. Before they go in, check they date Creditex 2021–2022 (Francesca’s correction, 2026-12-10; her current CV says 2019–2020).
 - [ ] Francesca has reviewed every page's text in both languages.
 - [ ] GoatCounter counts visits without cookies. Test runs are never counted.
 - [ ] The LinkedIn link is added to the header and the Contact section.

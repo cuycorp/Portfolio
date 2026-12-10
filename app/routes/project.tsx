@@ -44,7 +44,7 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
   const fallbackLang = p.textLang === lang ? undefined : p.textLang
   const headings = SECTION_HEADINGS[p.textLang]
   const hasResults = p.sections.some((s) => s.key === 'results')
-  const imagesOnLeft = new Set(p.sections.filter((s) => s.image).filter((_, i) => i % 2 === 1).map((s) => s.key))
+  const imagesOnLeft = new Set(p.sections.filter((s) => s.images.length > 0).filter((_, i) => i % 2 === 1).map((s) => s.key))
 
   const facts: [string, React.ReactNode[]][] = [
     [t.role, [p.role]],
@@ -111,15 +111,30 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
               </h2>
               <div className="story mt-6 text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: s.html }} />
             </div>
-            {s.image && (
-              // On wider screens, images alternate sides: every other one goes on the left.
-              <figure className={imagesOnLeft.has(s.key) ? 'md:order-first' : undefined}>
-                <img
-                  src={mediaSrc(p.slug, s.image.file)}
-                  alt={s.image.alt}
-                  loading="lazy"
-                  className="w-full rounded-2xl"
-                />
+            {s.images.length > 0 && (
+              // On wider screens, images alternate sides: every other section's go on the left.
+              // Several images in one section share a grid, in order; an odd last one spans it.
+              <figure
+                className={[
+                  s.images.length > 1 ? 'grid grid-cols-2 gap-3' : '',
+                  imagesOnLeft.has(s.key) ? 'md:order-first' : '',
+                ].join(' ')}
+              >
+                {s.images.map((image, i) => (
+                  <img
+                    key={image.file}
+                    src={mediaSrc(p.slug, image.file)}
+                    alt={image.alt}
+                    loading="lazy"
+                    className={
+                      s.images.length === 1
+                        ? 'w-full rounded-2xl'
+                        : i === s.images.length - 1 && i % 2 === 0
+                          ? 'col-span-2 aspect-[3/2] w-full rounded-xl object-cover'
+                          : 'aspect-square w-full rounded-xl object-cover'
+                    }
+                  />
+                ))}
               </figure>
             )}
           </section>

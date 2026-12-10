@@ -55,7 +55,7 @@ const METADATA = z
 type Metadata = z.infer<typeof METADATA>
 
 export type Image = { file: string; alt: string }
-export type Section = { key: SectionKey; html: string; image?: Image }
+export type Section = { key: SectionKey; html: string; images: Image[] }
 export type Story = { title: string; summary: string; sections: Section[] }
 
 /** A Project as read from its folder, in every language it was written in. */
@@ -115,7 +115,7 @@ function readMetadata(file: string): Metadata {
 
 /** The media files a Project uses, each once. */
 export function mediaFiles({ meta, stories }: Pick<Project, 'meta' | 'stories'>): string[] {
-  const inText = Object.values(stories).flatMap((s) => s.sections.flatMap((sec) => (sec.image ? [sec.image.file] : [])))
+  const inText = Object.values(stories).flatMap((s) => s.sections.flatMap((sec) => sec.images.map((i) => i.file)))
   return [...new Set([meta.hero.file, meta.scene, ...inText])]
 }
 
@@ -145,7 +145,7 @@ function readStory(file: string, lang: Lang): Story {
     if (found.has(key)) throw fail(`the heading "## ${heading.text}" appears twice`)
     const section = readSection(key, takeUntilSection(tokens), fail)
     // A heading with nothing under it is an empty section: it is left out of the page.
-    if (section.html || section.image) found.set(key, section)
+    if (section.html || section.images.length > 0) found.set(key, section)
   }
   return { title, summary, sections: SECTION_KEYS.flatMap((k) => found.get(k) ?? []) }
 }
@@ -156,23 +156,24 @@ function takeUntilSection(tokens: Token[]): Token[] {
   return tokens.splice(0, end === -1 ? tokens.length : end)
 }
 
-/** A section's text, and the image shown beside it: one on a line of its own. */
+/** A section's text, and the images shown beside it: each one on a line of its own, in order. */
 function readSection(key: SectionKey, body: Token[], fail: (problem: string) => Error): Section {
-  let image: Image | undefined
+  const images: Image[] = []
   const text = body.filter((token) => {
-    const own = token.type === 'paragraph' ? token.tokens?.filter((t) => !(t.type === 'text' && !t.raw.trim())) : undefined
-    if (own?.length !== 1 || own[0].type !== 'image') return true
-    if (image) throw fail(`a section shows one image, but "${key}" has more`)
-    const { href, text: alt } = own[0] as Tokens.Image
-    if (!MediaFile.safeParse(href).success) throw fail(`the image "${href}" must be the name of an image in the folder`)
-    if (!alt.trim()) throw fail(`the image "${href}" needs a description: ![what it shows](${href})`)
-    image = { file: href, alt: alt.trim() }
+    // A paragraph of nothing but images, one per line, joins the images beside the text.
+    const own = token.type === 'paragraph' ? token.tokens?.filter((t) => t.type !== 'br' && !(t.type === 'text' && !t.raw.trim())) : undefined
+    if (!own?.length || !own.every((t) => t.type === 'image')) return true
+    for (const { href, text: alt } of own as Tokens.Image[]) {
+      if (!MediaFile.safeParse(href).success) throw fail(`the image "${href}" must be the name of an image in the folder`)
+      if (!alt.trim()) throw fail(`the image "${href}" needs a description: ![what it shows](${href})`)
+      images.push({ file: href, alt: alt.trim() })
+    }
     return false
   })
   marked.walkTokens(text, (t) => {
     if (t.type === 'image') throw fail(`in "${key}", put an image on a line of its own, where it is shown beside the text`)
   })
-  return { key, html: marked.parser(text).trim(), image }
+  return { key, html: marked.parser(text).trim(), images }
 }
 
 /** The words of some Markdown, without its markup: for titles, summaries and previews. */

@@ -19,12 +19,20 @@ test('on a wide screen, images alternate sides, even with a section without an i
   const left = async (name: string) => {
     const section = page.getByRole('region', { name })
     const text = (await section.getByRole('heading').boundingBox())!
-    const image = (await section.getByRole('img').boundingBox())!
+    const image = (await section.getByRole('img').first().boundingBox())!
     return image.x < text.x
   }
   // Problem and Results have an image; Design, between them, has none.
   expect(await left('Problem')).toBe(false)
   expect(await left('Results')).toBe(true)
+})
+
+test('several images in one section all appear beside its text, in the order written', async ({ page }) => {
+  await page.goto('en/projects/first-fixture/')
+  const images = page.getByRole('region', { name: 'Results' }).getByRole('img')
+  await expect(images).toHaveCount(2)
+  await expect(images.nth(0)).toHaveAccessibleName('The same rectangle, at the end')
+  await expect(images.nth(1)).toHaveAccessibleName('The same rectangle, once more')
 })
 
 test('the facts come first, with Links when there are any', async ({ page }) => {

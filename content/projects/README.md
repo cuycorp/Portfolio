@@ -28,7 +28,8 @@ A folder holds:
   summary in one paragraph. Then come the sections, as `## ` headings:
   Problem, Constraints, Design, Build, Testing, Results. Any section can be left out, and
   the page always shows them in that order. An image on a line of its own,
-  `![what it shows](photo.jpg)`, appears beside its section's text: one per section.
+  `![what it shows](photo.jpg)`, appears beside its section's text. Several images,
+  one per line, appear together in a grid, in the order written.
 
 - **`fr.md`**: the same in French, optional (the English is shown until it exists). Its
   headings are Problème, Contraintes, Conception, Réalisation, Tests, Résultats.

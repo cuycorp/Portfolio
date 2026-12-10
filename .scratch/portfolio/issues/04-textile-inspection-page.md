@@ -37,3 +37,10 @@ Notes for later tickets:
 - **Ticket 07:** read `featured`, `order` and `scene` from `loadProjects()`. The spec's Project page header also has "a link back to the Scenes": there are no Scenes yet, so the page only has the shared header (the name leads to the homepage). Ticket 07 adds that link, to the Scene the visitor left.
 - Media files are images only for now: `project.json` and the Markdown refuse videos until ticket 05 teaches the pages to play them.
 - Tests of how a page is assembled use fixture Projects (`tests/content/projects`), built into `build-fixtures/` and served beside the real site on port 4174 (`tests/fixture-site.ts`). Broken folders live in `tests/content/broken/`.
+
+**2026-12-10, after Francesca's review.**
+
+- The CV's Creditex dates also become 2021–2022 (spec, tickets 09 and 11).
+- Results now says the camera holder was prototyped iteratively until the camera captured a better image of the fabric, and shows the prototypes (from Francesca's own photos, the first one cropped to leave out a face).
+- She has no pictures of the camera's image of the fabric, so none is shown.
+- A Story section can now hold several images, one per line; they are shown together in a grid.
