@@ -141,9 +141,9 @@ export const placeholder =
     const cx = w * 0.89
     const cy = h / 2
     const light = c.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.1, cx, cy, r)
-    light.addColorStop(0, size(0.75))
-    light.addColorStop(0.75, size(0.28))
-    light.addColorStop(1, size(0.12))
+    light.addColorStop(0, dotSize(0.75))
+    light.addColorStop(0.75, dotSize(0.28))
+    light.addColorStop(1, dotSize(0.12))
     c.fillStyle = light
     c.beginPath()
     c.arc(cx, cy, r, 0, 2 * Math.PI)
@@ -178,4 +178,4 @@ function wrap(c: CanvasRenderingContext2D, text: string, width: number): string[
 }
 
 /** A data colour: a dot of this size (0 to 1), not lettered. */
-const size = (v: number) => `rgb(${Math.round(v * 255)},0,0)`
+const dotSize = (v: number) => `rgb(${Math.round(v * 255)},0,0)`

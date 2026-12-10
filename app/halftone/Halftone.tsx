@@ -23,9 +23,9 @@ export function Halftone({ paint, accent, className }: { paint?: Paint; accent: 
       c.scale(dpr, dpr)
       drawDots(c, sample(paint, w, h), accent)
     }
-    const resized = new ResizeObserver(draw)
-    resized.observe(canvas) // which also draws it for the first time
-    return () => resized.disconnect()
+    const observer = new ResizeObserver(draw)
+    observer.observe(canvas) // which also draws it for the first time
+    return () => observer.disconnect()
   }, [paint, accent])
   return <canvas ref={ref} aria-hidden="true" className={className} />
 }

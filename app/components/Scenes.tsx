@@ -2,20 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Halftone } from '../halftone/Halftone'
 import { type Paint, photo, placeholder } from '../halftone/halftone'
-import { type Lang, useLang } from '../i18n'
+import { useLang } from '../i18n'
+import type { ProjectView } from '../projects/content.server'
 import { mediaSrc, projectPath, projectsPath } from '../projects/paths'
 
-/** What a Scene shows of its Project: read from the Project's folder at build time. */
-export type SceneProject = {
-  slug: string
-  accent: string
-  title: string
-  summary: string
-  /** The Scene picture's file in the Project's folder; without one, a placeholder is drawn. */
-  scene?: string
-  /** The language the title and summary are written in: English when there is no translation. */
-  textLang: Lang
-}
+/** What a Scene shows of its Project, read from the Project's folder at build time. */
+export type SceneProject = Pick<ProjectView, 'slug' | 'accent' | 'title' | 'summary' | 'scene' | 'textLang'>
 
 const LABELS = {
   en: { view: 'View project', all: 'All projects' },
@@ -77,9 +69,10 @@ export function Scenes({ projects }: { projects: SceneProject[] }) {
 
 /** A Scene's picture, as a still halftone: above the text on phones, beside it on wider screens. */
 function ScenePicture({ project, onLeft }: { project: SceneProject; onLeft: boolean }) {
+  const paint = useScenePaint(project)
   return (
     <Halftone
-      paint={useScenePaint(project)}
+      paint={paint}
       accent={project.accent}
       className={[
         'h-[42svh] w-full md:absolute md:top-[12svh] md:h-[70svh] md:w-[52vw]',
@@ -94,19 +87,19 @@ const PLACEHOLDER_FACE = { family: 'Instrument Sans', weight: 600 }
 
 /**
  * How a Scene's picture paints itself, once what it needs has loaded: its photo, or the
- * placeholder's typeface. Until then, nothing.
+ * placeholder's typeface. Until then, nothing. A photo that fails to load is replaced by
+ * the placeholder.
  */
 function useScenePaint({ slug, title, scene }: SceneProject): Paint | undefined {
   const [paint, setPaint] = useState<Paint>()
   useEffect(() => {
     let current = true
-    const ready: Promise<Paint> = scene
-      ? loadImage(mediaSrc(slug, scene)).then(photo)
-      : document.fonts
-          .load(`${PLACEHOLDER_FACE.weight} 1em "${PLACEHOLDER_FACE.family}"`)
-          .then(() => placeholder(title, PLACEHOLDER_FACE.family, PLACEHOLDER_FACE.weight))
+    const { family, weight } = PLACEHOLDER_FACE
+    // Without its typeface (it failed to load), the lettering falls back to another.
+    const lettered = () => document.fonts.load(`${weight} 1em "${family}"`).catch(() => {}).then(() => placeholder(title, family, weight))
+    const loaded: Promise<Paint> = scene ? loadImage(mediaSrc(slug, scene)).then(photo, lettered) : lettered()
     // A function is stored as itself, not called as a state updater.
-    ready.then((p) => current && setPaint(() => p))
+    loaded.then((p) => current && setPaint(() => p))
     return () => {
       current = false
     }
