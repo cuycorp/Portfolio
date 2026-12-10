@@ -11,8 +11,8 @@
   "hero": {
     "file": "landing-page.jpg",
     "alt": {
-      "en": "Tokenscope’s landing page in the dark theme, headed “Understand your LLM costs. Know what to investigate next.”, with buttons to try Tokenscope or see how it works",
-      "fr": "La page d’accueil de Tokenscope dans le thème sombre, avec le titre « Understand your LLM costs. Know what to investigate next. » et des boutons pour essayer Tokenscope ou voir comment il fonctionne"
+      "en": "On Tokenscope’s landing page, a preview of the analytics page with demo data: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate",
+      "fr": "Sur la page d’accueil de Tokenscope, un aperçu de la page des statistiques avec des données de démonstration : réglages de période et filtres au-dessus du coût estimé, des traces, des jetons d’entrée et de sortie, de la latence moyenne et du taux d’erreur"
     }
   },
   "gallery": [
@@ -21,13 +21,6 @@
       "alt": {
         "en": "The dashboard assistant beside the cost charts, working out the median daily cost from the project’s figures",
         "fr": "L’assistant du tableau de bord à côté des graphiques de coûts, en train de calculer le coût journalier médian à partir des chiffres du projet"
-      }
-    },
-    {
-      "file": "analytics.jpg",
-      "alt": {
-        "en": "The analytics page: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate",
-        "fr": "La page des statistiques : réglages de période et filtres au-dessus du coût estimé, des traces, des jetons d’entrée et de sortie, de la latence moyenne et du taux d’erreur"
       }
     },
     {
