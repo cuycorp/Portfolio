@@ -5,7 +5,7 @@
 //   en.md          the Story in English: a "# Title", a one-paragraph summary, then
 //                  "## Section" headings from SECTION_HEADINGS, in any order
 //   fr.md          the same in French, optional: the English is shown in its place
-//   *.jpg ...      media, referenced by file name from project.json and the Markdown
+//   *.jpg, *.mp4…  media, referenced by file name from project.json and the Markdown
 //
 // Anything wrong throws a ContentError naming the file, which fails the build.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -30,11 +30,20 @@ const Localized = z.union([
 ])
 type Localized = z.infer<typeof Localized>
 
-// Images only, for now: the pages show every media file as an <img>. Videos come with
-// ticket 05, which teaches the pages to play them.
-const MediaFile = z
+/** A picture in the folder. A Scene is drawn from one, so it can't be a video. */
+const ImageFile = z
   .string()
   .regex(/^[\w.-]+\.(jpe?g|png|webp|avif|gif)$/i, 'must be the name of an image in the folder (.jpg, .png, .webp, .avif or .gif)')
+
+/** A picture or a short video in the folder: videos play silently, in a loop. */
+const MediaFile = z
+  .string()
+  .regex(
+    /^[\w.-]+\.(jpe?g|png|webp|avif|gif|mp4|webm)$/i,
+    'must be the name of an image (.jpg, .png, .webp, .avif or .gif) or a video (.mp4 or .webm) in the folder',
+  )
+
+const Media = z.strictObject({ file: MediaFile, alt: Localized })
 
 const METADATA = z
   .strictObject({
@@ -48,14 +57,17 @@ const METADATA = z
     company: Localized.optional(),
     school: Localized.optional(),
     links: z.array(z.strictObject({ label: Localized, url: z.url() })).optional(),
-    hero: z.strictObject({ file: MediaFile, alt: Localized }),
-    scene: MediaFile,
+    // Without a hero or a Scene picture, the Project is shown as a generated placeholder.
+    hero: Media.optional(),
+    scene: ImageFile.optional(),
+    gallery: z.array(Media).optional(),
   })
   .refine((m) => !(m.company && m.school), { message: 'give a company or a school, not both' })
 type Metadata = z.infer<typeof METADATA>
 
-export type Image = { file: string; alt: string }
-export type Section = { key: SectionKey; html: string; images: Image[] }
+/** A picture or a video, with what it shows. */
+export type MediaItem = { file: string; alt: string }
+export type Section = { key: SectionKey; html: string; images: MediaItem[] }
 export type Story = { title: string; summary: string; sections: Section[] }
 
 /** A Project as read from its folder, in every language it was written in. */
@@ -116,7 +128,8 @@ function readMetadata(file: string): Metadata {
 /** The media files a Project uses, each once. */
 export function mediaFiles({ meta, stories }: Pick<Project, 'meta' | 'stories'>): string[] {
   const inText = Object.values(stories).flatMap((s) => s.sections.flatMap((sec) => sec.images.map((i) => i.file)))
-  return [...new Set([meta.hero.file, meta.scene, ...inText])]
+  const named = [meta.hero?.file, meta.scene, ...(meta.gallery ?? []).map((g) => g.file)].filter((f) => f !== undefined)
+  return [...new Set([...named, ...inText])]
 }
 
 function readStory(file: string, lang: Lang): Story {
@@ -158,13 +171,13 @@ function takeUntilSection(tokens: Token[]): Token[] {
 
 /** A section's text, and the images shown beside it: each one on a line of its own, in order. */
 function readSection(key: SectionKey, body: Token[], fail: (problem: string) => Error): Section {
-  const images: Image[] = []
+  const images: MediaItem[] = []
   const text = body.filter((token) => {
     // A paragraph of nothing but images, one per line, joins the images beside the text.
     const own = token.type === 'paragraph' ? token.tokens?.filter((t) => t.type !== 'br' && !(t.type === 'text' && !t.raw.trim())) : undefined
     if (!own?.length || !own.every((t) => t.type === 'image')) return true
     for (const { href, text: alt } of own as Tokens.Image[]) {
-      if (!MediaFile.safeParse(href).success) throw fail(`the image "${href}" must be the name of an image in the folder`)
+      if (!MediaFile.safeParse(href).success) throw fail(`the image "${href}" must be the name of an image or a video in the folder`)
       if (!alt.trim()) throw fail(`the image "${href}" needs a description: ![what it shows](${href})`)
       images.push({ file: href, alt: alt.trim() })
     }
@@ -187,6 +200,8 @@ function plainText(tokens: Token[] = []): string {
 /** A text in the given language, or in English when it has no translation. */
 const inLang = (text: Localized, lang: Lang) => (typeof text === 'string' ? text : (text[lang] ?? text.en))
 
+const inLangMedia = (m: z.infer<typeof Media>, lang: Lang): MediaItem => ({ file: m.file, alt: inLang(m.alt, lang) })
+
 /**
  * A Project as one language shows it. A Story not written in that language is shown in
  * English: `textLang` says which language the text is in.
@@ -206,9 +221,28 @@ export function viewIn(project: Project, lang: Lang) {
     company: meta.company && inLang(meta.company, lang),
     school: meta.school && inLang(meta.school, lang),
     links: (meta.links ?? []).map((l) => ({ label: inLang(l.label, lang), url: l.url })),
-    hero: { file: meta.hero.file, alt: inLang(meta.hero.alt, lang) },
+    hero: meta.hero && inLangMedia(meta.hero, lang),
     scene: meta.scene,
+    gallery: (meta.gallery ?? []).map((g) => inLangMedia(g, lang)),
     textLang,
     ...story,
+  }
+}
+
+/**
+ * The Projects before and after this one, in their chosen order, as one language names
+ * them. The last one's next is the first, and the first one's previous is the last. A
+ * Project with no other beside it has none.
+ */
+export function neighboursOf(projects: Project[], slug: string, lang: Lang) {
+  const i = projects.findIndex((p) => p.slug === slug)
+  if (i === -1 || projects.length < 2) return undefined
+  const link = (p: Project) => {
+    const { slug, title, textLang } = viewIn(p, lang)
+    return { slug, title, textLang }
+  }
+  return {
+    previous: link(projects[(i - 1 + projects.length) % projects.length]),
+    next: link(projects[(i + 1) % projects.length]),
   }
 }

@@ -195,9 +195,9 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 
 | Project | Role | Team | Year | Links |
 |---|---|---|---|---|
-| Robot Playground | Solo | 1 | To be supplied | To be supplied |
+| Robot Playground | Solo | 1 | 2026–present (from its repository, 2026-12-10) | Its GitHub repository, `cuycorp/RobotPlayground` |
 | Textile Inspection | System design and lead | 3 | 2021–2022, Creditex (Francesca's correction, 2026-12-10; the CV says 2019–2020) | None |
-| Tokenscope | Frontend, backend, UI design | 4 | 2026–present, École 42 | The team's GitHub repository |
+| Tokenscope | Frontend, backend, UI design | 5 (the repository's team table, 2026-12-10; the interview said 4, and the table says one member joined after the start: to confirm with Francesca) | 2026–present, École 42 | The team's GitHub repository, `lynyam/tokenscope` |
 
 - **Experience:** Management Solutions, UN World Food Programme, Andes Technology, Creditex (from the CV). Creditex is dated **2021–2022**, not the CV's 2019–2020, both on the site and in the CV files (Francesca's correction, 2026-12-10).
 - **Education:** École 42 (2024–now), Pontifical Catholic University of Peru (2017–2022), Newton College IB Diploma (2015–2016).
@@ -246,8 +246,8 @@ Francesca will supply these in a later session. None of this blocks building. Th
 
 - English and French CV files **without the phone number** (the current one shows it).
 - A photo for About. Until then, a placeholder.
-- Robot Playground: year, tools, links, pictures, and its Story.
-- Tokenscope: tools, pictures, and the missing Story sections.
+- Robot Playground: photos or videos of the arms, and its Build, Testing and Results once they exist. (Year, tools, links and the first Story sections came from its repository on 2026-12-10, ticket 05.)
+- Tokenscope: a review of the Story drafted from the team's repository (ticket 05).
 - Textile Inspection: the Problem, Constraints and Testing sections.
 - LinkedIn address, a GoatCounter account, and an answer to `issues/01` (how the contact form sends messages).
 

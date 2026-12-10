@@ -9,6 +9,7 @@
   --color-page: #050607;
   --color-ink: #f3f4f2; /* main lettering */
   --color-muted: #a9aeb4; /* secondary text */
+  --color-surface: #111316; /* a panel raised from the page, like a placeholder picture */
 }
 
 @layer base {

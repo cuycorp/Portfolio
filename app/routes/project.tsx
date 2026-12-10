@@ -1,9 +1,10 @@
 // One Project's page, built from its folder (see app/projects/content.server.ts).
-import { data } from 'react-router'
+import { Link, data } from 'react-router'
 import { langOfUrl, useLang } from '../i18n'
 import { pageMeta } from '../meta'
-import { loadProjects, viewIn } from '../projects/content.server'
-import { mediaPath, mediaSrc } from '../projects/paths'
+import { loadProjects, neighboursOf, viewIn } from '../projects/content.server'
+import { Media, Placeholder } from '../projects/Media'
+import { isVideo, mediaPath, projectPath } from '../projects/paths'
 import { SECTION_HEADINGS } from '../projects/sections'
 import type { Route } from './+types/project'
 
@@ -12,18 +13,24 @@ const LABELS = {
     role: 'Role', tools: 'Tools', team: 'Team', year: 'Year', company: 'Company', school: 'School', links: 'Links',
     people: (n: number) => (n === 1 ? '1 person' : `${n} people`),
     tldr: 'TL;DR: skip to the results',
+    gallery: 'Gallery',
+    more: 'More projects', top: 'Back to top', previous: 'Previous project', next: 'Next project',
   },
   fr: {
     role: 'Rôle', tools: 'Outils', team: 'Équipe', year: 'Année', company: 'Entreprise', school: 'École', links: 'Liens',
     people: (n: number) => (n === 1 ? '1 personne' : `${n} personnes`),
     tldr: 'En bref : aller aux résultats',
+    gallery: 'Galerie',
+    more: 'Autres projets', top: 'Haut de page', previous: 'Projet précédent', next: 'Projet suivant',
   },
 } as const
 
 export function loader({ params, request }: Route.LoaderArgs) {
-  const project = loadProjects().find((p) => p.slug === params.slug)
+  const projects = loadProjects()
+  const project = projects.find((p) => p.slug === params.slug)
   if (!project) throw data('No such Project', { status: 404 })
-  return viewIn(project, langOfUrl(request.url))
+  const lang = langOfUrl(request.url)
+  return { ...viewIn(project, lang), neighbours: neighboursOf(projects, project.slug, lang) }
 }
 
 export const meta = ({ loaderData: p, location }: Route.MetaArgs) =>
@@ -33,7 +40,8 @@ export const meta = ({ loaderData: p, location }: Route.MetaArgs) =>
         pathname: location.pathname,
         title: `${p.title} · Francesca Camarena`,
         description: p.summary,
-        image: mediaPath(p.slug, p.hero.file),
+        // A link preview needs a picture: a video or a placeholder can't be one.
+        image: p.hero && !isVideo(p.hero.file) ? mediaPath(p.slug, p.hero.file) : undefined,
       })
     : [{ title: 'Page not found · Francesca Camarena' }]
 
@@ -67,11 +75,11 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
 
   return (
     <main className="mx-auto max-w-6xl px-[4vw] pb-32" style={{ '--accent': p.accent } as React.CSSProperties}>
-      <img
-        src={mediaSrc(p.slug, p.hero.file)}
-        alt={p.hero.alt}
-        className="aspect-[4/3] w-full rounded-[2rem] object-cover md:aspect-[16/9]"
-      />
+      {p.hero ? (
+        <Media slug={p.slug} item={p.hero} lazy={false} className="aspect-[4/3] w-full rounded-[2rem] object-cover md:aspect-[16/9]" />
+      ) : (
+        <Placeholder title={p.title} className="aspect-[4/3] w-full rounded-[2rem] md:aspect-[16/9]" />
+      )}
 
       <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t-2 border-(--accent) pt-6 md:grid-cols-3 lg:grid-cols-6">
         {facts.map(([label, values]) => (
@@ -121,11 +129,10 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
                 ].join(' ')}
               >
                 {s.images.map((image, i) => (
-                  <img
+                  <Media
                     key={image.file}
-                    src={mediaSrc(p.slug, image.file)}
-                    alt={image.alt}
-                    loading="lazy"
+                    slug={p.slug}
+                    item={image}
                     className={
                       s.images.length === 1
                         ? 'w-full rounded-2xl'
@@ -140,6 +147,48 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
           </section>
         ))}
       </div>
+
+      {p.gallery.length > 0 && (
+        <section id="gallery" aria-labelledby="gallery-heading" className="mt-24 scroll-mt-8 md:mt-32">
+          <h2 id="gallery-heading" className="flex items-center gap-3 text-3xl font-semibold md:text-4xl">
+            <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-(--accent)" />
+            {t.gallery}
+          </h2>
+          <ul className="mt-10 grid gap-6 md:grid-cols-2">
+            {p.gallery.map((item) => (
+              <li key={item.file}>
+                <Media slug={p.slug} item={item} className="w-full rounded-2xl" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <nav aria-label={t.more} className="mt-24 grid gap-8 border-t-2 border-(--accent) pt-8 md:mt-32">
+        <a href="#top" className="justify-self-start font-semibold underline decoration-(--accent) decoration-2 underline-offset-4">
+          ↑ {t.top}
+        </a>
+        {p.neighbours && (
+          <div className="grid gap-8 md:grid-cols-2">
+            {(['previous', 'next'] as const).map((which) => (
+              <Link
+                key={which}
+                to={projectPath(lang, p.neighbours![which].slug)}
+                className={`group grid gap-1 ${which === 'next' ? 'md:text-right' : ''}`}
+              >
+                <span className="text-sm text-muted">
+                  {which === 'previous' ? `← ${t.previous}` : `${t.next} →`}
+                </span>
+                <span
+                  lang={p.neighbours![which].textLang === lang ? undefined : p.neighbours![which].textLang}
+                  className="text-2xl font-semibold underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-(--accent) md:text-3xl">
+                  {p.neighbours![which].title}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </nav>
     </main>
   )
 }

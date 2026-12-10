@@ -3,6 +3,40 @@ import { expect, test } from './fixtures'
 
 const SITE = SITE_ORIGIN + BASE_PATH
 
+/** The Projects, in the spec's order, as each language names them. */
+const PROJECTS = [
+  { slug: 'robot-playground', en: 'Robot Playground', fr: 'Robot Playground' },
+  { slug: 'textile-inspection', en: 'Textile Inspection', fr: 'Inspection textile' },
+  { slug: 'tokenscope', en: 'Tokenscope', fr: 'Tokenscope' },
+] as const
+
+for (const lang of ['en', 'fr'] as const) {
+  test.describe(`every ${lang} Project page without JavaScript`, () => {
+    test.use({ javaScriptEnabled: false })
+
+    for (const project of PROJECTS) {
+      test(`${project.slug} opens by its address, written in ${lang}`, async ({ page }) => {
+        const response = await page.goto(`${lang}/projects/${project.slug}/`)
+        expect(response?.status()).toBe(200)
+        await expect(page.locator('html')).toHaveAttribute('lang', lang)
+        const title = page.getByRole('heading', { level: 1 })
+        await expect(title).toHaveText(project[lang])
+        // Every Project has French text: none falls back to English.
+        await expect(title.locator('xpath=ancestor::*[@lang][1]')).toHaveAttribute('lang', lang)
+        await expect(page).toHaveTitle(`${project[lang]} · Francesca Camarena`)
+        expect((await page.locator('meta[name="description"]').getAttribute('content'))?.length).toBeGreaterThan(40)
+      })
+    }
+  })
+
+  test(`the ${lang} index lists the Projects in their chosen order`, async ({ page }) => {
+    await page.goto(`${lang}/projects/`)
+    const entries = page.locator('main').getByRole('listitem')
+    await expect(entries).toHaveCount(PROJECTS.length)
+    for (const [i, project] of PROJECTS.entries()) await expect(entries.nth(i)).toContainText(project[lang])
+  })
+}
+
 const TEXTILE = {
   en: { name: 'Textile Inspection', results: 'Results' },
   fr: { name: 'Inspection textile', results: 'Résultats' },

@@ -1,0 +1,34 @@
+{
+  "accent": "#1ED98A",
+  "featured": true,
+  "order": 3,
+  "role": { "en": "Frontend, backend, UI design", "fr": "Frontend, backend, design d’interface" },
+  "tools": ["React", "TypeScript", "Tailwind CSS", "shadcn/ui", "NestJS", "JWT", "Argon2", "Gemini API", "Jest", "Vitest"],
+  "team": 5,
+  "year": { "en": "2026–present", "fr": "2026–aujourd’hui" },
+  "school": "École 42",
+  "links": [{ "label": { "en": "Code on GitHub", "fr": "Code sur GitHub" }, "url": "https://github.com/lynyam/tokenscope" }],
+  "hero": {
+    "file": "analytics.jpg",
+    "alt": {
+      "en": "Tokenscope’s analytics: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate",
+      "fr": "Les statistiques de Tokenscope : réglages de période et filtres au-dessus du coût estimé, des traces, des jetons d’entrée et de sortie, de la latence moyenne et du taux d’erreur"
+    }
+  },
+  "gallery": [
+    {
+      "file": "costs-and-tokens.jpg",
+      "alt": {
+        "en": "Two bar charts: estimated cost by provider and model, and input and output tokens for each model",
+        "fr": "Deux graphiques en barres : le coût estimé par fournisseur et par modèle, et les jetons d’entrée et de sortie de chaque modèle"
+      }
+    },
+    {
+      "file": "light-theme.jpg",
+      "alt": {
+        "en": "The same filters and summary figures in the light theme",
+        "fr": "Les mêmes filtres et chiffres clés dans le thème clair"
+      }
+    }
+  ]
+}

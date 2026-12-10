@@ -14,5 +14,28 @@
       "fr": "Une caméra sur son support, au-dessus de la machine d’inspection des tissus, dans l’usine textile"
     }
   },
-  "scene": "camera-on-machine.jpg"
+  "scene": "camera-on-machine.jpg",
+  "gallery": [
+    {
+      "file": "hmi-screen.jpg",
+      "alt": {
+        "en": "The operator’s touch panel on the machine: fabric length, width and speed, counts of the labels for minor and major defects, and start, pause and stop buttons",
+        "fr": "L’écran tactile de l’opérateur sur la machine : longueur, largeur et vitesse du tissu, nombre d’étiquettes pour les défauts légers et graves, et boutons marche, pause et arrêt"
+      }
+    },
+    {
+      "file": "backlight-brackets.jpg",
+      "alt": {
+        "en": "Steel brackets hanging from the machine’s crossbeam, over the dark fabric",
+        "fr": "Des équerres en acier suspendues à la traverse de la machine, au-dessus du tissu sombre"
+      }
+    },
+    {
+      "file": "backlight-installed.jpg",
+      "alt": {
+        "en": "The machine’s crossbeam with the camera, and a thin line of light shining through the dark fabric below",
+        "fr": "La traverse de la machine avec la caméra, et une fine ligne de lumière qui traverse le tissu sombre en dessous"
+      }
+    }
+  ]
 }

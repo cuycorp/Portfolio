@@ -59,6 +59,21 @@ test('a Project without Results has no TL;DR link', async ({ page }) => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
+  test('a video is already silent and set to play by itself, inline, in a loop', async ({ page }) => {
+    // Browsers only start a video on their own if the page's HTML says it is muted.
+    await page.goto('en/projects/third-fixture/')
+    const video = page.getByRole('region', { name: 'Gallery' }).getByLabel('A short test clip')
+    for (const attribute of ['muted', 'autoplay', 'loop', 'playsinline']) await expect(video).toHaveAttribute(attribute)
+    await expect(video).not.toHaveAttribute('controls')
+  })
+
+  test('the gallery and the end links are in the French page too', async ({ page }) => {
+    await page.goto('fr/projects/third-fixture/')
+    await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(['Résultats', 'Galerie'])
+    await expect(page.getByRole('img', { name: 'Un petit rectangle, dans la galerie' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Haut de page' })).toBeVisible()
+  })
+
   test('a French page is written in French when its text is', async ({ page }) => {
     await page.goto('fr/projects/first-fixture/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Premier test')
@@ -79,12 +94,91 @@ test.describe('without JavaScript', () => {
   })
 })
 
+test('a gallery follows the Results when there are gallery items, in the order given', async ({ page }) => {
+  await page.goto('en/projects/third-fixture/')
+  const headings = page.locator('main').getByRole('heading', { level: 2 })
+  await expect(headings).toHaveText(['Results', 'Gallery'])
+  const gallery = page.getByRole('region', { name: 'Gallery' })
+  await expect(gallery.getByRole('listitem')).toHaveCount(2)
+  await expect(gallery.getByRole('img', { name: 'A small rectangle, in the gallery' })).toBeVisible()
+  await expect(gallery.getByLabel('A short test clip')).toBeVisible()
+})
+
+test('a Project without gallery items has no gallery', async ({ page }) => {
+  for (const slug of ['first-fixture', 'second-fixture']) {
+    await page.goto(`en/projects/${slug}/`)
+    await expect(page.getByRole('heading', { name: 'Gallery' })).toHaveCount(0)
+  }
+})
+
+test('a video plays by itself, silently, in a loop, inside the page', async ({ page }) => {
+  await page.goto('en/projects/third-fixture/')
+  for (const video of [
+    page.getByRole('region', { name: 'Results' }).getByLabel('The test clip, beside the results'),
+    page.getByRole('region', { name: 'Gallery' }).getByLabel('A short test clip'),
+  ]) {
+    await video.scrollIntoViewIfNeeded()
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0)).toBe(true)
+    expect(await video.evaluate((v: HTMLVideoElement) => [v.muted, v.loop, v.playsInline, v.controls])).toEqual([true, true, true, false])
+  }
+})
+
+test('a Project without a picture shows its name over a shape in its Accent Colour', async ({ page }) => {
+  await page.goto('en/projects/third-fixture/')
+  const main = page.locator('main')
+  // The placeholder comes first, where the hero would be; it repeats the name, so it is hidden from screen readers.
+  const placeholder = main.locator('> :first-child')
+  await expect(placeholder).toHaveText('Third Fixture')
+  await expect(placeholder).toHaveAttribute('aria-hidden', 'true')
+  await expect(placeholder).toBeVisible()
+  const colours = await placeholder.locator('*').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))
+  expect(colours).toContain('rgb(79, 91, 255)') // #4F5BFF, the fixture's Accent Colour
+  await expect(main.getByRole('img')).toHaveCount(1) // only the gallery's picture
+
+  await page.goto('en/projects/')
+  await expect(page.getByRole('link', { name: /Third Fixture/ })).toBeVisible()
+})
+
+test('previous and next lead through the Projects in order, wrapping around at both ends', async ({ page }) => {
+  // The fixtures, in order: First, Second, Third.
+  await page.goto('en/projects/first-fixture/')
+  const end = page.getByRole('navigation', { name: 'More projects' })
+  await expect(end.getByRole('link', { name: /Previous project/ })).toContainText('Third Fixture')
+  await end.getByRole('link', { name: /Next project/ }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Second Fixture')
+
+  await page.goto('en/projects/third-fixture/')
+  await end.getByRole('link', { name: /Next project/ }).click()
+  await expect(page).toHaveURL(/\/en\/projects\/first-fixture\/$/)
+  await end.getByRole('link', { name: /Previous project/ }).click()
+  await expect(page).toHaveURL(/\/en\/projects\/third-fixture\/$/)
+})
+
+test('previous and next stay in the page’s language', async ({ page }) => {
+  await page.goto('fr/projects/second-fixture/')
+  const end = page.getByRole('navigation', { name: 'Autres projets' })
+  await expect(end.getByRole('link', { name: /Projet précédent/ })).toContainText('Premier test')
+  await end.getByRole('link', { name: /Projet suivant/ }).click()
+  await expect(page).toHaveURL(/\/fr\/projects\/third-fixture\/$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Troisième test')
+})
+
+test('Back to top returns to the top of the page', async ({ page }) => {
+  await page.goto('en/projects/first-fixture/')
+  const backToTop = page.getByRole('link', { name: 'Back to top' })
+  await backToTop.scrollIntoViewIfNeeded()
+  await expect(page.getByRole('banner')).not.toBeInViewport()
+  await backToTop.click()
+  await expect(page.getByRole('banner')).toBeInViewport()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+})
+
 for (const lang of ['en', 'fr'] as const) {
   test(`every Project folder appears in the ${lang} index, in order, with its own page`, async ({ page }) => {
     await page.goto(`${lang}/projects/`)
-    const titles = lang === 'en' ? ['First Fixture', 'Second Fixture'] : ['Premier test', 'Second Fixture']
+    const titles = lang === 'en' ? ['First Fixture', 'Second Fixture', 'Third Fixture'] : ['Premier test', 'Second Fixture', 'Troisième test']
     const entries = page.locator('main').getByRole('listitem')
-    await expect(entries).toHaveCount(2)
+    await expect(entries).toHaveCount(3)
     for (const [i, title] of titles.entries()) await expect(entries.nth(i)).toContainText(title)
 
     await page.getByRole('link', { name: /Second Fixture/ }).click()

@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { langOf, langOfUrl, useLang } from '../i18n'
 import { pageMeta } from '../meta'
 import { loadProjects, viewIn } from '../projects/content.server'
-import { mediaSrc, projectPath } from '../projects/paths'
+import { Media, Placeholder } from '../projects/Media'
+import { projectPath } from '../projects/paths'
 import type { Route } from './+types/projects'
 
 const TEXT = {
@@ -39,12 +40,16 @@ export default function Projects({ loaderData: projects }: Route.ComponentProps)
         {projects.map((p) => (
           <li key={p.slug} style={{ '--accent': p.accent } as React.CSSProperties}>
             <Link to={projectPath(lang, p.slug)} className="group grid gap-5">
-              <img
-                src={mediaSrc(p.slug, p.hero.file)}
-                alt=""
-                loading="lazy"
-                className="aspect-[4/3] w-full rounded-3xl object-cover ring-(--accent) transition group-hover:ring-4"
-              />
+              {/* The title says it all: the picture is decorative here. */}
+              {p.hero ? (
+                <Media
+                  slug={p.slug}
+                  item={{ ...p.hero, alt: '' }}
+                  className="aspect-[4/3] w-full rounded-3xl object-cover ring-(--accent) transition group-hover:ring-4"
+                />
+              ) : (
+                <Placeholder title={p.title} className="aspect-[4/3] w-full rounded-3xl ring-(--accent) transition group-hover:ring-4" />
+              )}
               <span lang={p.textLang === lang ? undefined : p.textLang} className="grid gap-2">
                 <span className="flex items-center gap-3 text-2xl font-semibold md:text-3xl">
                   <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-(--accent)" />
