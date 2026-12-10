@@ -19,3 +19,12 @@ export const HOME_META: Record<Lang, { title: string; description: string }> = {
       'Ingénieure mécatronicienne à Paris, à la croisée de la robotique, du logiciel et de l’IA : apprentissage robotique, sim-to-real et systèmes fiables.',
   },
 }
+
+/**
+ * The words that take turns after the name in the hero, in the order they appear.
+ * Each is drawn in its own typeface (see Hero.tsx), so there must be exactly three.
+ */
+export const HERO_WORDS: Record<Lang, readonly [string, string, string]> = {
+  en: ['Robotics', 'Automation', 'Software'],
+  fr: ['Robotique', 'Automatisation', 'Logiciel'],
+}
