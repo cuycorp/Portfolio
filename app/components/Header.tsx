@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { cvUrl } from '../cv'
 import { useIsNotFound, useLang } from '../i18n'
+import { projectsPath } from '../projects/paths'
 import { LanguageSwitch } from './LanguageSwitch'
 
 const LABELS = {
@@ -64,7 +65,7 @@ export function Header() {
           'md:static md:flex md:min-w-0 md:flex-row md:items-center md:gap-8 md:overflow-visible md:border-0 md:bg-transparent md:p-0',
         ].join(' ')}
       >
-        <NavLink to={`/${lang}/projects/`} end className="underline underline-offset-4">
+        <NavLink to={projectsPath(lang)} end className="underline underline-offset-4">
           {t.projects}
         </NavLink>
         <a href={cvUrl(lang)} type="application/pdf" hrefLang={lang} className="underline underline-offset-4">

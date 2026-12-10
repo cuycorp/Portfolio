@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import { loadProjects, mediaFiles } from './content.server.ts'
-import { MEDIA_FOLDER, mediaPath } from './media.ts'
+import { MEDIA_FOLDER, mediaPath } from './paths.ts'
 
 const TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
@@ -29,7 +29,7 @@ export function projectContent(): Plugin {
     generateBundle() {
       if (this.environment.name !== 'client') return
       for (const project of loadProjects()) {
-        for (const file of mediaFiles(project.meta, project.stories)) {
+        for (const file of mediaFiles(project)) {
           this.emitFile({
             type: 'asset',
             fileName: mediaPath(project.slug, file).slice(1),
@@ -45,7 +45,7 @@ export function projectContent(): Plugin {
         if (!path.startsWith(prefix)) return next()
         const [slug, file] = path.slice(prefix.length).split('/')
         const project = loadProjects().find((p) => p.slug === slug)
-        if (!project || !mediaFiles(project.meta, project.stories).includes(file)) return next()
+        if (!project || !mediaFiles(project).includes(file)) return next()
         res.setHeader('content-type', TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream')
         res.end(readFileSync(join(project.dir, file)))
       })

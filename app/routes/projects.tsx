@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { langOf, langOfUrl, useLang } from '../i18n'
 import { pageMeta } from '../meta'
 import { loadProjects, viewIn } from '../projects/content.server'
-import { mediaSrc } from '../projects/media'
+import { mediaSrc, projectPath } from '../projects/paths'
 import type { Route } from './+types/projects'
 
 const TEXT = {
@@ -38,7 +38,7 @@ export default function Projects({ loaderData: projects }: Route.ComponentProps)
       <ul className="mt-16 grid gap-x-10 gap-y-16 md:grid-cols-2">
         {projects.map((p) => (
           <li key={p.slug} style={{ '--accent': p.accent } as React.CSSProperties}>
-            <Link to={`/${lang}/projects/${p.slug}/`} className="group grid gap-5">
+            <Link to={projectPath(lang, p.slug)} className="group grid gap-5">
               <img
                 src={mediaSrc(p.slug, p.hero.file)}
                 alt=""

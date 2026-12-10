@@ -3,7 +3,7 @@ import { data } from 'react-router'
 import { langOfUrl, useLang } from '../i18n'
 import { pageMeta } from '../meta'
 import { loadProjects, viewIn } from '../projects/content.server'
-import { mediaPath, mediaSrc } from '../projects/media'
+import { mediaPath, mediaSrc } from '../projects/paths'
 import { SECTION_HEADINGS } from '../projects/sections'
 import type { Route } from './+types/project'
 
@@ -27,20 +27,24 @@ export function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export const meta = ({ loaderData: p, location }: Route.MetaArgs) =>
-  pageMeta({
-    pathname: location.pathname,
-    title: `${p.title} · Francesca Camarena`,
-    description: p.summary,
-    image: mediaPath(p.slug, p.hero.file),
-  })
+  // No data means no such Project: the "not found" page says the rest.
+  p
+    ? pageMeta({
+        pathname: location.pathname,
+        title: `${p.title} · Francesca Camarena`,
+        description: p.summary,
+        image: mediaPath(p.slug, p.hero.file),
+      })
+    : [{ title: 'Page not found · Francesca Camarena' }]
 
 export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
   const lang = useLang()
   const t = LABELS[lang]
   // A Story not yet written in this language is shown in English, and marked as such.
-  const textLang = p.textLang === lang ? undefined : p.textLang
+  const fallbackLang = p.textLang === lang ? undefined : p.textLang
   const headings = SECTION_HEADINGS[p.textLang]
   const hasResults = p.sections.some((s) => s.key === 'results')
+  const imagesOnLeft = new Set(p.sections.filter((s) => s.image).filter((_, i) => i % 2 === 1).map((s) => s.key))
 
   const facts: [string, React.ReactNode[]][] = [
     [t.role, [p.role]],
@@ -80,7 +84,7 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
         ))}
       </dl>
 
-      <div lang={textLang} className="mt-20 max-w-3xl">
+      <div lang={fallbackLang} className="mt-20 max-w-3xl">
         <h1 className="text-5xl font-semibold tracking-tight md:text-7xl">{p.title}</h1>
         <p className="mt-6 text-xl leading-relaxed md:text-2xl">{p.summary}</p>
       </div>
@@ -92,8 +96,8 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
         </p>
       )}
 
-      <div lang={textLang} className="mt-24 grid gap-24 md:gap-32">
-        {p.sections.map((s, i) => (
+      <div lang={fallbackLang} className="mt-24 grid gap-24 md:gap-32">
+        {p.sections.map((s) => (
           <section
             key={s.key}
             id={s.key}
@@ -108,8 +112,8 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
               <div className="story mt-6 text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: s.html }} />
             </div>
             {s.image && (
-              // Images alternate sides from one section to the next, on wider screens.
-              <figure className={i % 2 === 1 ? 'md:order-first' : undefined}>
+              // On wider screens, images alternate sides: every other one goes on the left.
+              <figure className={imagesOnLeft.has(s.key) ? 'md:order-first' : undefined}>
                 <img
                   src={mediaSrc(p.slug, s.image.file)}
                   alt={s.image.alt}

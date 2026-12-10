@@ -30,9 +30,11 @@ const Localized = z.union([
 ])
 type Localized = z.infer<typeof Localized>
 
+// Images only, for now: the pages show every media file as an <img>. Videos come with
+// ticket 05, which teaches the pages to play them.
 const MediaFile = z
   .string()
-  .regex(/^[\w.-]+\.(jpe?g|png|webp|avif|gif|mp4|webm)$/i, 'must be the name of an image or video in the folder')
+  .regex(/^[\w.-]+\.(jpe?g|png|webp|avif|gif)$/i, 'must be the name of an image in the folder (.jpg, .png, .webp, .avif or .gif)')
 
 const METADATA = z
   .strictObject({
@@ -92,7 +94,7 @@ function loadProject(dir: string): Project {
     if (existsSync(file)) stories[lang] = readStory(file, lang)
     else if (lang === DEFAULT_LANG) throw new ContentError(file, `every Project needs its ${lang}.md`)
   }
-  for (const file of mediaFiles(meta, stories)) {
+  for (const file of mediaFiles({ meta, stories })) {
     if (!existsSync(join(dir, file))) throw new ContentError(join(dir, file), 'this media file is used but missing')
   }
   return { slug, dir, meta, stories }
@@ -112,7 +114,7 @@ function readMetadata(file: string): Metadata {
 }
 
 /** The media files a Project uses, each once. */
-export function mediaFiles(meta: Metadata, stories: Project['stories']): string[] {
+export function mediaFiles({ meta, stories }: Pick<Project, 'meta' | 'stories'>): string[] {
   const inText = Object.values(stories).flatMap((s) => s.sections.flatMap((sec) => (sec.image ? [sec.image.file] : [])))
   return [...new Set([meta.hero.file, meta.scene, ...inText])]
 }
@@ -167,9 +169,9 @@ function readSection(key: SectionKey, body: Token[], fail: (problem: string) => 
     image = { file: href, alt: alt.trim() }
     return false
   })
-  if (JSON.stringify(text).includes('"type":"image"')) {
-    throw fail(`in "${key}", put an image on a line of its own, where it is shown beside the text`)
-  }
+  marked.walkTokens(text, (t) => {
+    if (t.type === 'image') throw fail(`in "${key}", put an image on a line of its own, where it is shown beside the text`)
+  })
   return { key, html: marked.parser(text).trim(), image }
 }
 
@@ -181,7 +183,8 @@ function plainText(tokens: Token[] = []): string {
     .trim()
 }
 
-const local = (text: Localized, lang: Lang) => (typeof text === 'string' ? text : (text[lang] ?? text.en))
+/** A text in the given language, or in English when it has no translation. */
+const inLang = (text: Localized, lang: Lang) => (typeof text === 'string' ? text : (text[lang] ?? text.en))
 
 /**
  * A Project as one language shows it. A Story not written in that language is shown in
@@ -195,14 +198,14 @@ export function viewIn(project: Project, lang: Lang) {
     slug,
     accent: meta.accent,
     featured: meta.featured,
-    role: local(meta.role, lang),
-    tools: meta.tools.map((t) => local(t, lang)),
+    role: inLang(meta.role, lang),
+    tools: meta.tools.map((t) => inLang(t, lang)),
     team: meta.team,
-    year: local(meta.year, lang),
-    company: meta.company && local(meta.company, lang),
-    school: meta.school && local(meta.school, lang),
-    links: (meta.links ?? []).map((l) => ({ label: local(l.label, lang), url: l.url })),
-    hero: { file: meta.hero.file, alt: local(meta.hero.alt, lang) },
+    year: inLang(meta.year, lang),
+    company: meta.company && inLang(meta.company, lang),
+    school: meta.school && inLang(meta.school, lang),
+    links: (meta.links ?? []).map((l) => ({ label: inLang(l.label, lang), url: l.url })),
+    hero: { file: meta.hero.file, alt: inLang(meta.hero.alt, lang) },
     scene: meta.scene,
     textLang,
     ...story,

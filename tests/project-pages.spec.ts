@@ -14,6 +14,19 @@ test('Story sections appear in Story order, and empty ones are left out', async 
   await expect(page.getByRole('img', { name: 'An orange rectangle' })).toHaveCount(2) // the hero, and beside Problem
 })
 
+test('on a wide screen, images alternate sides, even with a section without an image between them', async ({ page }) => {
+  await page.goto('en/projects/first-fixture/')
+  const left = async (name: string) => {
+    const section = page.getByRole('region', { name })
+    const text = (await section.getByRole('heading').boundingBox())!
+    const image = (await section.getByRole('img').boundingBox())!
+    return image.x < text.x
+  }
+  // Problem and Results have an image; Design, between them, has none.
+  expect(await left('Problem')).toBe(false)
+  expect(await left('Results')).toBe(true)
+})
+
 test('the facts come first, with Links when there are any', async ({ page }) => {
   await page.goto('en/projects/first-fixture/')
   for (const [label, value] of [['Role', 'Fixture role'], ['Tools', 'Tool B'], ['Team', '1 person'], ['Year', '2024'], ['School', 'Fixture School']]) {
