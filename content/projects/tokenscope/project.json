@@ -9,13 +9,20 @@
   "school": "École 42",
   "links": [{ "label": { "en": "Code on GitHub", "fr": "Code sur GitHub" }, "url": "https://github.com/lynyam/tokenscope" }],
   "hero": {
-    "file": "assistant.jpg",
+    "file": "landing-page.jpg",
     "alt": {
-      "en": "The dashboard assistant beside the cost charts, working out the median daily cost from the project’s figures",
-      "fr": "L’assistant du tableau de bord à côté des graphiques de coûts, en train de calculer le coût journalier médian à partir des chiffres du projet"
+      "en": "Tokenscope’s landing page in the dark theme, headed “Understand your LLM costs. Know what to investigate next.”, with buttons to try Tokenscope or see how it works",
+      "fr": "La page d’accueil de Tokenscope dans le thème sombre, avec le titre « Understand your LLM costs. Know what to investigate next. » et des boutons pour essayer Tokenscope ou voir comment il fonctionne"
     }
   },
   "gallery": [
+    {
+      "file": "assistant.jpg",
+      "alt": {
+        "en": "The dashboard assistant beside the cost charts, working out the median daily cost from the project’s figures",
+        "fr": "L’assistant du tableau de bord à côté des graphiques de coûts, en train de calculer le coût journalier médian à partir des chiffres du projet"
+      }
+    },
     {
       "file": "analytics.jpg",
       "alt": {
