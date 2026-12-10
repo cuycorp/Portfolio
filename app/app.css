@@ -24,6 +24,8 @@
 @layer base {
   :root {
     color-scheme: dark; /* scrollbars and form fields match */
+    /* The header's height: the hero fills the rest of the first screen. */
+    --header-height: 4.25rem;
   }
   body {
     background: var(--color-page);

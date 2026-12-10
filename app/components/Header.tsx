@@ -45,7 +45,7 @@ export function Header() {
   }, [])
 
   return (
-    <header className="flex items-center justify-between gap-6 px-[4vw] py-5">
+    <header className="flex h-(--header-height) items-center justify-between gap-6 px-[4vw]">
       <Link to={`/${lang}/`} className="text-xl font-semibold tracking-tight">
         Francesca Camarena
       </Link>

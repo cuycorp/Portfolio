@@ -33,7 +33,7 @@ export function Hero() {
   const [slotWidth, setSlotWidth] = useState(0)
 
   return (
-    <section className="grid min-h-[85svh] place-items-center px-[4vw]">
+    <section className="grid min-h-[calc(100svh-var(--header-height))] place-items-center px-[4vw]">
       <h1 className="relative flex flex-col items-center text-[10vw] leading-[1.3] font-semibold md:h-[1.3em] md:flex-row md:items-baseline md:gap-[0.14em] md:text-[4.7vw]">
         <span className="tracking-[-0.045em] whitespace-nowrap">Francesca Camarena.</span>
         <span className="sr-only">{words.map((w) => w.text).join(', ')}</span>

@@ -54,7 +54,7 @@ test.describe('on a phone', () => {
     const cv = page.getByRole('link', { name: 'CV' })
     await expect(cv).toBeVisible()
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('link', { name: 'Projects' })).toBeFocused()
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Projects' })).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(cv).toBeFocused()
     await page.keyboard.press('Escape')
@@ -85,6 +85,6 @@ test('on a wide screen every header link can be reached by keyboard', async ({ p
   await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
   for (const name of ['Francesca Camarena', 'Projects', 'CV', /Français/]) {
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('link', { name })).toBeFocused()
+    await expect(page.getByRole('banner').getByRole('link', { name })).toBeFocused()
   }
 })
