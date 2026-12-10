@@ -42,3 +42,11 @@ export function Placeholder({ title, className }: { title: string; className?: s
     </div>
   )
 }
+
+/**
+ * A Project's main picture or video, or its placeholder until it has one. `className`
+ * sizes it; a picture or video is also cropped to fill that size.
+ */
+export function Cover({ slug, title, hero, className, lazy }: { slug: string; title: string; hero?: MediaItem; className: string; lazy?: boolean }) {
+  return hero ? <Media slug={slug} item={hero} lazy={lazy} className={`object-cover ${className}`} /> : <Placeholder title={title} className={className} />
+}

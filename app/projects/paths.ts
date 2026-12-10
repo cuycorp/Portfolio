@@ -15,5 +15,12 @@ export const mediaPath = (slug: string, file: string) => `/${MEDIA_FOLDER}/${slu
 /** The same, as the browser requests it, under the site's base path. */
 export const mediaSrc = (slug: string, file: string) => import.meta.env.BASE_URL + mediaPath(slug, file).slice(1)
 
+/** The kinds of file a Project's media can be. */
+export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif'] as const
+export const VIDEO_EXTENSIONS = ['mp4', 'webm'] as const
+
+/** Matches a plain file name with one of these extensions. */
+export const fileNamed = (extensions: readonly string[]) => new RegExp(`^[\\w.-]+\\.(${extensions.join('|')})$`, 'i')
+
 /** Whether a media file is a video, which plays silently in a loop, rather than a picture. */
-export const isVideo = (file: string) => /\.(mp4|webm)$/i.test(file)
+export const isVideo = (file: string) => fileNamed(VIDEO_EXTENSIONS).test(file)

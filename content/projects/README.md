@@ -22,8 +22,10 @@ A folder holds:
   | `scene` | Optional: the picture its Scene is drawn from, a file name (a picture, not a video) |
   | `gallery` | Optional: pictures and videos shown after the Results, in order: `[{ "file": "clip.mp4", "alt": "what it shows" }]` |
 
-  Without a `hero` or a `scene`, the Project is shown as a placeholder: its name in large
-  letters over a shape in its Accent Colour. A page with no gallery items has no gallery.
+  Until a Project has pictures, a placeholder stands in: its name in large letters over a
+  shape in its Accent Colour. Without a `hero`, the placeholder heads its page and its entry
+  in the index; without a `scene`, its Scene is drawn from the placeholder. A page with no
+  gallery items has no gallery.
 
   Any text can be the same in both languages (`"Python"`) or written per language
   (`{ "en": "Machine vision", "fr": "Vision industrielle" }`). The French may be left out.

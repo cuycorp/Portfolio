@@ -4,7 +4,7 @@ A shared workspace where engineering teams see what their use of language models
 
 ## Problem
 
-Teams that build on language models pay for every token, but the bill rarely says which application, workflow or model the money went to. Tokenscope collects a trace of each call to a model (the provider and model, the workflow, the token counts, the latency and the outcome), and turns those traces into an estimated cost that the whole team can explore.
+Engineering teams that build on language models need to understand where their spending on them comes from. Tokenscope collects a trace of each call to a model (the provider and model, the workflow, the token counts, the latency and the outcome), and turns those traces into an estimated cost that the whole team can explore.
 
 ## Constraints
 
@@ -24,11 +24,9 @@ I built authentication from end to end. In the browser: the sign-up and sign-in 
 
 I also built the backend of the dashboard assistant. For each question, it builds a snapshot of the project's analytics for the dates and filters selected, limited to what the person asking may see, and streams Gemini's answer back to the browser as it is written. Without Gemini credentials, it says that the assistant is unavailable, and the rest of the application keeps working.
 
-![The dashboard assistant beside the cost charts, working out the median daily cost from the project’s figures](assistant.jpg)
-
 ## Testing
 
-Each part of authentication has unit tests: the services, the tokens, the JWT guard, and the sign-in and sign-up data. End-to-end tests run the API against a real database, and further tests check the ticket's acceptance criteria. In the browser, tests cover the API calls, the HTTP client and the signed-in state. The assistant is tested with a fake language model, real sockets and PostgreSQL.
+Each part of authentication has unit tests: the services, the tokens, the JWT guard, and the sign-in and sign-up data. End-to-end tests run the API against a real database, and further tests check the ticket's acceptance criteria. On the frontend, unit tests cover the API calls, the HTTP client and the signed-in state. The assistant is tested with a fake language model, real sockets and PostgreSQL.
 
 ## Results
 

@@ -14,6 +14,7 @@ import { marked, type Token, type Tokens } from 'marked'
 import { z } from 'zod'
 import { PROJECTS_DIR } from '../../site.config.ts'
 import { DEFAULT_LANG, LANGS, type Lang } from '../i18n.ts'
+import { IMAGE_EXTENSIONS, VIDEO_EXTENSIONS, fileNamed } from './paths.ts'
 import { SECTION_HEADINGS, SECTION_KEYS, type SectionKey } from './sections.ts'
 
 export class ContentError extends Error {
@@ -30,20 +31,21 @@ const Localized = z.union([
 ])
 type Localized = z.infer<typeof Localized>
 
+const list = (extensions: readonly string[]) => extensions.map((e) => `.${e}`).join(', ')
+
 /** A picture in the folder. A Scene is drawn from one, so it can't be a video. */
-const ImageFile = z
-  .string()
-  .regex(/^[\w.-]+\.(jpe?g|png|webp|avif|gif)$/i, 'must be the name of an image in the folder (.jpg, .png, .webp, .avif or .gif)')
+const ImageFile = z.string().regex(fileNamed(IMAGE_EXTENSIONS), `must be the name of an image in the folder (${list(IMAGE_EXTENSIONS)})`)
 
 /** A picture or a short video in the folder: videos play silently, in a loop. */
 const MediaFile = z
   .string()
   .regex(
-    /^[\w.-]+\.(jpe?g|png|webp|avif|gif|mp4|webm)$/i,
-    'must be the name of an image (.jpg, .png, .webp, .avif or .gif) or a video (.mp4 or .webm) in the folder',
+    fileNamed([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS]),
+    `must be the name of an image (${list(IMAGE_EXTENSIONS)}) or a video (${list(VIDEO_EXTENSIONS)}) in the folder`,
   )
 
-const Media = z.strictObject({ file: MediaFile, alt: Localized })
+/** A media file named in project.json, with what it shows. */
+const MediaEntry = z.strictObject({ file: MediaFile, alt: Localized })
 
 const METADATA = z
   .strictObject({
@@ -58,16 +60,16 @@ const METADATA = z
     school: Localized.optional(),
     links: z.array(z.strictObject({ label: Localized, url: z.url() })).optional(),
     // Without a hero or a Scene picture, the Project is shown as a generated placeholder.
-    hero: Media.optional(),
+    hero: MediaEntry.optional(),
     scene: ImageFile.optional(),
-    gallery: z.array(Media).optional(),
+    gallery: z.array(MediaEntry).optional(),
   })
   .refine((m) => !(m.company && m.school), { message: 'give a company or a school, not both' })
 type Metadata = z.infer<typeof METADATA>
 
 /** A picture or a video, with what it shows. */
 export type MediaItem = { file: string; alt: string }
-export type Section = { key: SectionKey; html: string; images: MediaItem[] }
+export type Section = { key: SectionKey; html: string; media: MediaItem[] }
 export type Story = { title: string; summary: string; sections: Section[] }
 
 /** A Project as read from its folder, in every language it was written in. */
@@ -127,7 +129,7 @@ function readMetadata(file: string): Metadata {
 
 /** The media files a Project uses, each once. */
 export function mediaFiles({ meta, stories }: Pick<Project, 'meta' | 'stories'>): string[] {
-  const inText = Object.values(stories).flatMap((s) => s.sections.flatMap((sec) => sec.images.map((i) => i.file)))
+  const inText = Object.values(stories).flatMap((s) => s.sections.flatMap((sec) => sec.media.map((m) => m.file)))
   const named = [meta.hero?.file, meta.scene, ...(meta.gallery ?? []).map((g) => g.file)].filter((f) => f !== undefined)
   return [...new Set([...named, ...inText])]
 }
@@ -158,7 +160,7 @@ function readStory(file: string, lang: Lang): Story {
     if (found.has(key)) throw fail(`the heading "## ${heading.text}" appears twice`)
     const section = readSection(key, takeUntilSection(tokens), fail)
     // A heading with nothing under it is an empty section: it is left out of the page.
-    if (section.html || section.images.length > 0) found.set(key, section)
+    if (section.html || section.media.length > 0) found.set(key, section)
   }
   return { title, summary, sections: SECTION_KEYS.flatMap((k) => found.get(k) ?? []) }
 }
@@ -169,9 +171,9 @@ function takeUntilSection(tokens: Token[]): Token[] {
   return tokens.splice(0, end === -1 ? tokens.length : end)
 }
 
-/** A section's text, and the images shown beside it: each one on a line of its own, in order. */
+/** A section's text, and the pictures and videos shown beside it: each one on a line of its own, in order. */
 function readSection(key: SectionKey, body: Token[], fail: (problem: string) => Error): Section {
-  const images: MediaItem[] = []
+  const media: MediaItem[] = []
   const text = body.filter((token) => {
     // A paragraph of nothing but images, one per line, joins the images beside the text.
     const own = token.type === 'paragraph' ? token.tokens?.filter((t) => t.type !== 'br' && !(t.type === 'text' && !t.raw.trim())) : undefined
@@ -179,14 +181,14 @@ function readSection(key: SectionKey, body: Token[], fail: (problem: string) => 
     for (const { href, text: alt } of own as Tokens.Image[]) {
       if (!MediaFile.safeParse(href).success) throw fail(`the image "${href}" must be the name of an image or a video in the folder`)
       if (!alt.trim()) throw fail(`the image "${href}" needs a description: ![what it shows](${href})`)
-      images.push({ file: href, alt: alt.trim() })
+      media.push({ file: href, alt: alt.trim() })
     }
     return false
   })
   marked.walkTokens(text, (t) => {
     if (t.type === 'image') throw fail(`in "${key}", put an image on a line of its own, where it is shown beside the text`)
   })
-  return { key, html: marked.parser(text).trim(), images }
+  return { key, html: marked.parser(text).trim(), media }
 }
 
 /** The words of some Markdown, without its markup: for titles, summaries and previews. */
@@ -200,7 +202,7 @@ function plainText(tokens: Token[] = []): string {
 /** A text in the given language, or in English when it has no translation. */
 const inLang = (text: Localized, lang: Lang) => (typeof text === 'string' ? text : (text[lang] ?? text.en))
 
-const inLangMedia = (m: z.infer<typeof Media>, lang: Lang): MediaItem => ({ file: m.file, alt: inLang(m.alt, lang) })
+const inLangMedia = (m: z.infer<typeof MediaEntry>, lang: Lang): MediaItem => ({ file: m.file, alt: inLang(m.alt, lang) })
 
 /**
  * A Project as one language shows it. A Story not written in that language is shown in

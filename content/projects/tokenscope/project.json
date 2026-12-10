@@ -9,13 +9,20 @@
   "school": "École 42",
   "links": [{ "label": { "en": "Code on GitHub", "fr": "Code sur GitHub" }, "url": "https://github.com/lynyam/tokenscope" }],
   "hero": {
-    "file": "analytics.jpg",
+    "file": "assistant.jpg",
     "alt": {
-      "en": "Tokenscope’s analytics: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate",
-      "fr": "Les statistiques de Tokenscope : réglages de période et filtres au-dessus du coût estimé, des traces, des jetons d’entrée et de sortie, de la latence moyenne et du taux d’erreur"
+      "en": "The dashboard assistant beside the cost charts, working out the median daily cost from the project’s figures",
+      "fr": "L’assistant du tableau de bord à côté des graphiques de coûts, en train de calculer le coût journalier médian à partir des chiffres du projet"
     }
   },
   "gallery": [
+    {
+      "file": "analytics.jpg",
+      "alt": {
+        "en": "The analytics page: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate",
+        "fr": "La page des statistiques : réglages de période et filtres au-dessus du coût estimé, des traces, des jetons d’entrée et de sortie, de la latence moyenne et du taux d’erreur"
+      }
+    },
     {
       "file": "costs-and-tokens.jpg",
       "alt": {

@@ -4,7 +4,7 @@ Un espace de travail partagé où les équipes d’ingénierie voient ce que leu
 
 ## Problème
 
-Les équipes qui s’appuient sur des modèles de langage paient chaque jeton, mais la facture dit rarement à quelle application, quel workflow ou quel modèle l’argent est allé. Tokenscope recueille une trace de chaque appel à un modèle (le fournisseur et le modèle, le workflow, le nombre de jetons, la latence et le résultat) et en tire un coût estimé que toute l’équipe peut explorer.
+Les équipes d’ingénierie qui s’appuient sur des modèles de langage ont besoin de comprendre d’où viennent leurs dépenses. Tokenscope recueille une trace de chaque appel à un modèle (le fournisseur et le modèle, le workflow, le nombre de jetons, la latence et le résultat) et en tire un coût estimé que toute l’équipe peut explorer.
 
 ## Contraintes
 
@@ -24,12 +24,10 @@ J’ai réalisé l’authentification de bout en bout. Côté navigateur : les p
 
 J’ai aussi réalisé le backend de l’assistant du tableau de bord. Pour chaque question, il prépare un instantané des statistiques du projet pour les dates et les filtres choisis, limité à ce que la personne peut voir, et transmet la réponse de Gemini au navigateur au fil de sa rédaction. Sans identifiants Gemini, il indique que l’assistant n’est pas disponible, et le reste de l’application continue de fonctionner.
 
-![L’assistant du tableau de bord à côté des graphiques de coûts, en train de calculer le coût journalier médian à partir des chiffres du projet](assistant.jpg)
-
 ## Tests
 
-Chaque partie de l’authentification a ses tests unitaires : les services, les jetons, le garde JWT, et les données de connexion et d’inscription. Des tests de bout en bout font tourner l’API sur une vraie base de données, et d’autres vérifient les critères d’acceptation du ticket. Côté navigateur, les tests couvrent les appels à l’API, le client HTTP et l’état de connexion. L’assistant est testé avec un faux modèle de langage, de vrais sockets et PostgreSQL.
+Chaque partie de l’authentification a ses tests unitaires : les services, les jetons, le garde JWT, et les données de connexion et d’inscription. Des tests de bout en bout font tourner l’API sur une vraie base de données, et d’autres vérifient les critères d’acceptation du ticket. Côté frontend, des tests unitaires couvrent les appels à l’API, le client HTTP et l’état de connexion. L’assistant est testé avec un faux modèle de langage, de vrais sockets et PostgreSQL.
 
 ## Résultats
 
-Tokenscope tourne comme une seule pile Docker Compose, servie en HTTPS. Une équipe peut s’inscrire, réunir ses projets dans une organisation, envoyer des traces par l’API publique et suivre le coût estimé, les jetons, la latence et les erreurs sur un tableau de bord en direct, exportable en CSV ou en PDF. Chaque membre du projet peut interroger l’assistant sur ces chiffres, et ses réponses ne s’appuient que sur les données auxquelles il a accès.
+Tokenscope tourne comme une seule pile Docker Compose, servie en HTTPS. Une équipe peut s’inscrire, réunir ses projets dans une organisation, envoyer des traces par l’API publique et suivre le coût estimé, les jetons, la latence et les erreurs sur un tableau de bord en direct, exportable en CSV ou en PDF. Chaque membre du projet peut interroger l’assistant sur ces chiffres, et ses réponses ne s’appuient que sur les données auxquelles cette personne a accès.

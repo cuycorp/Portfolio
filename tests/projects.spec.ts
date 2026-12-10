@@ -29,6 +29,19 @@ for (const lang of ['en', 'fr'] as const) {
     }
   })
 
+  for (const project of PROJECTS) {
+    test(`${project.slug} opens in ${lang} without console errors, with its pictures and end links`, async ({ page }) => {
+      // The fixtures check every page for console errors; here the scripts run too.
+      await page.goto(`${lang}/projects/${project.slug}/`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(project[lang])
+      for (const img of await page.locator('main img').all()) {
+        await img.scrollIntoViewIfNeeded()
+        await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true)
+      }
+      await expect(page.getByRole('navigation', { name: lang === 'en' ? 'More projects' : 'Autres projets' }).getByRole('link')).toHaveCount(3)
+    })
+  }
+
   test(`the ${lang} index lists the Projects in their chosen order`, async ({ page }) => {
     await page.goto(`${lang}/projects/`)
     const entries = page.locator('main').getByRole('listitem')

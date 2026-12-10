@@ -123,20 +123,24 @@ test('a video plays by itself, silently, in a loop, inside the page', async ({ p
   }
 })
 
-test('a Project without a picture shows its name over a shape in its Accent Colour', async ({ page }) => {
+test('a Project without a picture shows its name in large letters where the picture would be', async ({ page }) => {
+  // How the placeholder looks (the shape in the Accent Colour) is for Francesca to judge by eye.
   await page.goto('en/projects/third-fixture/')
   const main = page.locator('main')
-  // The placeholder comes first, where the hero would be; it repeats the name, so it is hidden from screen readers.
-  const placeholder = main.locator('> :first-child')
-  await expect(placeholder).toHaveText('Third Fixture')
-  await expect(placeholder).toHaveAttribute('aria-hidden', 'true')
-  await expect(placeholder).toBeVisible()
-  const colours = await placeholder.locator('*').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))
-  expect(colours).toContain('rgb(79, 91, 255)') // #4F5BFF, the fixture's Accent Colour
+  const title = main.getByRole('heading', { level: 1 })
+  const standIn = main.getByText('Third Fixture', { exact: true }).first()
+  await expect(standIn).toBeInViewport()
+  const facts = (await main.getByRole('term').first().boundingBox())!
+  expect((await standIn.boundingBox())!.y).toBeLessThan(facts.y)
+  expect((await standIn.boundingBox())!.height).toBeGreaterThan((await title.boundingBox())!.height)
+  // It repeats the name written below, so screen readers hear the name once, and no picture.
+  await expect(main.getByRole('heading', { name: 'Third Fixture' })).toHaveCount(1)
   await expect(main.getByRole('img')).toHaveCount(1) // only the gallery's picture
 
   await page.goto('en/projects/')
-  await expect(page.getByRole('link', { name: /Third Fixture/ })).toBeVisible()
+  const entry = page.getByRole('link', { name: /Third Fixture/ })
+  await expect(entry).toBeVisible()
+  await expect(entry.getByText('Third Fixture', { exact: true }).first()).toBeVisible()
 })
 
 test('previous and next lead through the Projects in order, wrapping around at both ends', async ({ page }) => {

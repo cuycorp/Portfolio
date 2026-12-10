@@ -3,7 +3,7 @@ import { Link, data } from 'react-router'
 import { langOfUrl, useLang } from '../i18n'
 import { pageMeta } from '../meta'
 import { loadProjects, neighboursOf, viewIn } from '../projects/content.server'
-import { Media, Placeholder } from '../projects/Media'
+import { Cover, Media } from '../projects/Media'
 import { isVideo, mediaPath, projectPath } from '../projects/paths'
 import { SECTION_HEADINGS } from '../projects/sections'
 import type { Route } from './+types/project'
@@ -52,7 +52,7 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
   const fallbackLang = p.textLang === lang ? undefined : p.textLang
   const headings = SECTION_HEADINGS[p.textLang]
   const hasResults = p.sections.some((s) => s.key === 'results')
-  const imagesOnLeft = new Set(p.sections.filter((s) => s.images.length > 0).filter((_, i) => i % 2 === 1).map((s) => s.key))
+  const mediaOnLeft = new Set(p.sections.filter((s) => s.media.length > 0).filter((_, i) => i % 2 === 1).map((s) => s.key))
 
   const facts: [string, React.ReactNode[]][] = [
     [t.role, [p.role]],
@@ -75,11 +75,7 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
 
   return (
     <main className="mx-auto max-w-6xl px-[4vw] pb-32" style={{ '--accent': p.accent } as React.CSSProperties}>
-      {p.hero ? (
-        <Media slug={p.slug} item={p.hero} lazy={false} className="aspect-[4/3] w-full rounded-[2rem] object-cover md:aspect-[16/9]" />
-      ) : (
-        <Placeholder title={p.title} className="aspect-[4/3] w-full rounded-[2rem] md:aspect-[16/9]" />
-      )}
+      <Cover slug={p.slug} title={p.title} hero={p.hero} lazy={false} className="aspect-[4/3] w-full rounded-[2rem] md:aspect-[16/9]" />
 
       <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t-2 border-(--accent) pt-6 md:grid-cols-3 lg:grid-cols-6">
         {facts.map(([label, values]) => (
@@ -119,24 +115,24 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
               </h2>
               <div className="story mt-6 text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: s.html }} />
             </div>
-            {s.images.length > 0 && (
+            {s.media.length > 0 && (
               // On wider screens, images alternate sides: every other section's go on the left.
               // Several images in one section share a grid, in order; an odd last one spans it.
               <figure
                 className={[
-                  s.images.length > 1 ? 'grid grid-cols-2 gap-3' : '',
-                  imagesOnLeft.has(s.key) ? 'md:order-first' : '',
+                  s.media.length > 1 ? 'grid grid-cols-2 gap-3' : '',
+                  mediaOnLeft.has(s.key) ? 'md:order-first' : '',
                 ].join(' ')}
               >
-                {s.images.map((image, i) => (
+                {s.media.map((item, i) => (
                   <Media
-                    key={image.file}
+                    key={item.file}
                     slug={p.slug}
-                    item={image}
+                    item={item}
                     className={
-                      s.images.length === 1
+                      s.media.length === 1
                         ? 'w-full rounded-2xl'
-                        : i === s.images.length - 1 && i % 2 === 0
+                        : i === s.media.length - 1 && i % 2 === 0
                           ? 'col-span-2 aspect-[3/2] w-full rounded-xl object-cover'
                           : 'aspect-square w-full rounded-xl object-cover'
                     }
@@ -170,19 +166,20 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
         </a>
         {p.neighbours && (
           <div className="grid gap-8 md:grid-cols-2">
-            {(['previous', 'next'] as const).map((which) => (
+            {([['previous', p.neighbours.previous], ['next', p.neighbours.next]] as const).map(([which, neighbour]) => (
               <Link
                 key={which}
-                to={projectPath(lang, p.neighbours![which].slug)}
+                to={projectPath(lang, neighbour.slug)}
                 className={`group grid gap-1 ${which === 'next' ? 'md:text-right' : ''}`}
               >
                 <span className="text-sm text-muted">
                   {which === 'previous' ? `← ${t.previous}` : `${t.next} →`}
                 </span>
                 <span
-                  lang={p.neighbours![which].textLang === lang ? undefined : p.neighbours![which].textLang}
-                  className="text-2xl font-semibold underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-(--accent) md:text-3xl">
-                  {p.neighbours![which].title}
+                  lang={neighbour.textLang === lang ? undefined : neighbour.textLang}
+                  className="text-2xl font-semibold underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-(--accent) md:text-3xl"
+                >
+                  {neighbour.title}
                 </span>
               </Link>
             ))}
