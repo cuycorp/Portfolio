@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { CONTACT } from '../content/contact'
 import { cvUrl } from '../cv'
 import { Halftone } from '../halftone/Halftone'
-import { type Paint, SPACING, lettering } from '../halftone/halftone'
+import { HEADING_FACE, type Paint, SPACING, headingFaceLoaded, lettering } from '../halftone/halftone'
 import { useLang } from '../i18n'
 import { useWide } from '../wide'
 
@@ -13,11 +13,12 @@ const LABELS = {
 
 const LINK = 'underline decoration-2 underline-offset-[0.3em] hover:decoration-4'
 
-/** The name's dots: Robot Playground's Accent Colour, as the prototype had them. */
-const NAME_ACCENT = '#FF6A2B'
-
-/** The name's lettering: the site's headings. */
-const NAME_FACE = { family: 'Instrument Sans', weight: 600 }
+/**
+ * The colour of the name's dots: the orange the prototype gave them, borrowed from
+ * Robot Playground's Accent Colour. The name belongs to no Project, so it stays this
+ * orange even if that Project's colour changes.
+ */
+const NAME_DOTS = '#FF6A2B'
 
 /**
  * The homepage's last section, after nathalytorpoco.com/contact: links on the left, and
@@ -34,7 +35,7 @@ export function Contact() {
   return (
     <section aria-labelledby="contact-heading" className="px-[5vw] pt-[20svh] pb-[3svh] md:px-[3vw]">
       <div className="mx-auto grid max-w-[1500px] gap-[8svh] md:grid-cols-[1fr_1.6fr] md:gap-[4vw]">
-        <ul aria-label={t.elsewhere} className="order-2 grid content-start gap-[1.1rem] pt-[0.6rem] text-lg md:order-none">
+        <ul aria-label={t.elsewhere} className="order-2 grid content-start gap-[1.1rem] pt-[0.6rem] text-[1.15rem] md:order-none">
           <li>
             <a href={cvUrl(lang)} type="application/pdf" hrefLang={lang} className={LINK}>
               {t.cv}
@@ -55,7 +56,7 @@ export function Contact() {
       </div>
       <footer className="mt-[14svh] flex items-end justify-between gap-6 text-[1.05rem]">
         <p>
-          Francesca Camarena © {__BUILD_YEAR__}
+          Francesca Camarena © {useYear()}
           <br />
           {CONTACT.city}
         </p>
@@ -63,21 +64,30 @@ export function Contact() {
           {t.email}
         </a>
       </footer>
-      <Halftone paint={name} accent={NAME_ACCENT} spacing={spacing} className="mt-[3svh] mb-[12svh] block h-[16vw] w-full md:mb-[1vw] md:h-[13vw]" />
+      <Halftone paint={name} accent={NAME_DOTS} spacing={spacing} className="mt-[3svh] mb-[12svh] block h-[16vw] w-full md:mb-[1vw] md:h-[13vw]" />
     </section>
   )
 }
 
-/** How the name paints itself, once its typeface has loaded (or failed to, falling back to another). */
+/**
+ * The current year. The prerendered page shows the year it was built, and the page's
+ * script moves it on once it has taken over, so the two never disagree mid-hydration.
+ */
+function useYear() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => new Date().getFullYear(),
+    () => __BUILD_YEAR__,
+  )
+}
+
+/** How the name paints itself, once its typeface has loaded. */
 function useNamePaint() {
   const [paint, setPaint] = useState<Paint>()
   useEffect(() => {
-    const { family, weight } = NAME_FACE
+    const { family, weight } = HEADING_FACE
     let current = true
-    document.fonts
-      .load(`${weight} 1em "${family}"`)
-      .catch(() => {})
-      .then(() => current && setPaint(() => lettering('Francesca Camarena', family, weight)))
+    headingFaceLoaded().then(() => current && setPaint(() => lettering('Francesca Camarena', family, weight)))
     return () => {
       current = false
     }

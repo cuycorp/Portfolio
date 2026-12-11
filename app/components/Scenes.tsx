@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Halftone } from '../halftone/Halftone'
-import { type Paint, photo, placeholder } from '../halftone/halftone'
+import { HEADING_FACE, type Paint, headingFaceLoaded, photo, placeholder } from '../halftone/halftone'
 import { useLang } from '../i18n'
 import type { ProjectView } from '../projects/content.server'
 import { SCENES_ID, mediaSrc, projectPath } from '../projects/paths'
@@ -112,9 +112,6 @@ function StillPicture({ paint, accent, onLeft }: { paint?: Paint; accent: string
   )
 }
 
-/** The lettering of a placeholder picture: the site's headings. */
-const PLACEHOLDER_FACE = { family: 'Instrument Sans', weight: 600 }
-
 /**
  * How each Scene's picture paints itself, once what it needs has loaded: its photo, or
  * the placeholder's typeface. Until then, nothing. A photo that fails to load is replaced
@@ -138,9 +135,8 @@ function useScenePaints(projects: SceneProject[]): (Paint | undefined)[] {
 }
 
 function loadPaint({ slug, title, scene }: SceneProject): Promise<Paint> {
-  const { family, weight } = PLACEHOLDER_FACE
-  // Without its typeface (it failed to load), the lettering falls back to another.
-  const lettered = () => document.fonts.load(`${weight} 1em "${family}"`).catch(() => {}).then(() => placeholder(title, family, weight))
+  const { family, weight } = HEADING_FACE
+  const lettered = () => headingFaceLoaded().then(() => placeholder(title, family, weight))
   return scene ? loadImage(mediaSrc(slug, scene)).then(photo, lettered) : lettered()
 }
 

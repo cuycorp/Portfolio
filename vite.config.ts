@@ -8,7 +8,7 @@ export default defineConfig({
   base: BASE_PATH,
   define: {
     __SITE_URL__: JSON.stringify(SITE_ORIGIN + BASE_PATH),
-    // Fixed when the site is built, so the prerendered page and its script agree.
+    // The year the prerendered page shows; its script then moves on to the current one.
     __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()),
   },
   plugins: [tailwindcss(), projectContent(), reactRouter()],

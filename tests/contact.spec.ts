@@ -60,6 +60,14 @@ test('the homepage ends with "Francesca Camarena" in dots, across the full width
   await expect.poll(inked).toBeGreaterThan(0.9)
 })
 
+test('the year moves on with the calendar, without waiting for the site to be rebuilt', async ({ page }) => {
+  const later = new Date().getFullYear() + 3
+  await page.clock.setFixedTime(new Date(`${later}-01-01T12:00:00`))
+  await page.goto('en/')
+  const contact = page.getByRole('region', { name: 'Contact', exact: true })
+  await expect(contact).toContainText(`Francesca Camarena © ${later}`)
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 

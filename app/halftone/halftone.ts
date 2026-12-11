@@ -166,6 +166,19 @@ export const placeholder =
     })
   }
 
+/** The typeface of lettered pictures: the site's headings'. */
+export const HEADING_FACE = { family: 'Instrument Sans', weight: 600 }
+
+/**
+ * Settles once HEADING_FACE has loaded, or failed to: lettering then falls back to
+ * another typeface rather than not being drawn.
+ */
+export const headingFaceLoaded = (): Promise<void> =>
+  document.fonts.load(`${HEADING_FACE.weight} 1em "${HEADING_FACE.family}"`).then(
+    () => {},
+    () => {},
+  )
+
 /**
  * A line of text, as large as fits the drawing and centred in it, in light full-size
  * dots. `family` and `weight` must already be loaded.
