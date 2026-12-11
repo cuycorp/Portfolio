@@ -166,6 +166,24 @@ export const placeholder =
     })
   }
 
+/**
+ * A line of text, as large as fits the drawing and centred in it, in light full-size
+ * dots. `family` and `weight` must already be loaded.
+ */
+export const lettering =
+  (text: string, family: string, weight: number): Paint =>
+  (c, w, h) => {
+    c.font = `${weight} 100px "${family}"`
+    const m = c.measureText(text)
+    const tw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight
+    const th = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+    const k = Math.min(w / tw, h / th)
+    c.font = `${weight} ${100 * k}px "${family}"`
+    c.fillStyle = 'rgb(255,255,0)' // full size, lettered
+    c.textBaseline = 'alphabetic'
+    c.fillText(text, (w - tw * k) / 2 + m.actualBoundingBoxLeft * k, (h - th * k) / 2 + m.actualBoundingBoxAscent * k)
+  }
+
 /** Words in lines no wider than `width`, in the canvas's current font. */
 function wrap(c: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = []

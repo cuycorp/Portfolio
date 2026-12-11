@@ -1,13 +1,23 @@
 import { useEffect, useRef } from 'react'
-import { type Paint, drawDots, sample } from './halftone'
+import { type Paint, SPACING, drawDots, sample } from './halftone'
 
 /**
- * A still halftone: the picture `paint` draws, as dots in `accent`, filling the canvas's
- * box (which `className` sizes). It is redrawn whenever the box changes size, and stays
- * blank until there is something to paint. Purely decorative, so hidden from screen
- * readers: whatever it shows must be said on the page too.
+ * A still halftone: the picture `paint` draws, as dots in `accent`, `spacing` CSS pixels
+ * apart, filling the canvas's box (which `className` sizes). It is redrawn whenever the
+ * box changes size, and stays blank until there is something to paint. Purely
+ * decorative, so hidden from screen readers: whatever it shows must be said on the page too.
  */
-export function Halftone({ paint, accent, className }: { paint?: Paint; accent: string; className?: string }) {
+export function Halftone({
+  paint,
+  accent,
+  spacing = SPACING,
+  className,
+}: {
+  paint?: Paint
+  accent: string
+  spacing?: number
+  className?: string
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!
@@ -21,11 +31,11 @@ export function Halftone({ paint, accent, className }: { paint?: Paint; accent: 
       canvas.height = Math.round(h * dpr)
       const c = canvas.getContext('2d')!
       c.scale(dpr, dpr)
-      drawDots(c, sample(paint, w, h), accent)
+      drawDots(c, sample(paint, w, h, spacing), accent, spacing)
     }
     const observer = new ResizeObserver(draw)
     observer.observe(canvas) // which also draws it for the first time
     return () => observer.disconnect()
-  }, [paint, accent])
+  }, [paint, accent, spacing])
   return <canvas ref={ref} aria-hidden="true" className={className} />
 }

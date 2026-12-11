@@ -12,9 +12,8 @@ for (const lang of ['en', 'fr'] as const) {
 
   test(`the ${lang} homepage goes on after the Scenes with About, and nothing from the CV's history`, async ({ page }) => {
     await page.goto(`${lang}/`)
-    const headings = page.locator('main').getByRole('heading', { level: 2 })
-    await expect(headings.last()).toHaveText(t.about)
-    expect(await headings.count()).toBeGreaterThan(1) // the Scenes come first
+    const headings = await page.locator('main').getByRole('heading', { level: 2 }).allTextContents()
+    expect(headings.indexOf(t.about)).toBeGreaterThan(0) // the Scenes come first
     await expect(page.locator('main')).not.toContainText(/Management Solutions|Newton College|Harvard/)
   })
 

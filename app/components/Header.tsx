@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { cvUrl } from '../cv'
 import { useIsNotFound, useLang } from '../i18n'
 import { homeSectionPath, scenesPath } from '../projects/paths'
+import { WIDE } from '../wide'
 import { ABOUT_ID } from './About'
 import { LanguageSwitch } from './LanguageSwitch'
 
@@ -12,8 +13,6 @@ const LABELS = {
 } as const
 
 const MENU_ID = 'site-menu'
-/** Where the links leave the menu for the bar: Tailwind's md breakpoint, set in app.css. */
-const WIDE = '(min-width: 47.5rem)'
 
 /**
  * The header every page shares: the name (to the top of the homepage), then the

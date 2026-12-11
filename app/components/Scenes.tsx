@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Halftone } from '../halftone/Halftone'
 import { type Paint, photo, placeholder } from '../halftone/halftone'
 import { useLang } from '../i18n'
 import type { ProjectView } from '../projects/content.server'
 import { SCENES_ID, mediaSrc, projectPath } from '../projects/paths'
+import { useWide } from '../wide'
 import { SceneField } from './SceneField'
 
 /** What a Scene shows of its Project, read from the Project's folder at build time. */
@@ -108,22 +109,6 @@ function StillPicture({ paint, accent, onLeft }: { paint?: Paint; accent: string
         onLeft ? 'md:left-[4vw]' : 'md:right-[4vw]',
       ].join(' ')}
     />
-  )
-}
-
-/** The width from which the Scenes morph: the site's `md` breakpoint (app.css). */
-const WIDE = '(min-width: 47.5rem)'
-
-/** Whether the screen is wide enough for the morph. Never, when the page is prerendered. */
-function useWide() {
-  return useSyncExternalStore(
-    (changed) => {
-      const query = matchMedia(WIDE)
-      query.addEventListener('change', changed)
-      return () => query.removeEventListener('change', changed)
-    },
-    () => matchMedia(WIDE).matches,
-    () => false,
   )
 }
 

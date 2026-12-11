@@ -35,7 +35,7 @@ test.describe('on a phone', () => {
 
   test('the navigation folds behind a Menu button that opens and closes by touch', async ({ page }) => {
     await page.goto('en/')
-    const cv = page.getByRole('link', { name: 'CV' })
+    const cv = page.getByRole('banner').getByRole('link', { name: 'CV' })
     await expect(cv).toBeHidden()
     await page.getByRole('button', { name: 'Menu' }).tap()
     await expect(cv).toBeVisible()
@@ -51,7 +51,7 @@ test.describe('on a phone', () => {
     await page.keyboard.press('Tab')
     await expect(menu).toBeFocused()
     await page.keyboard.press('Enter')
-    const cv = page.getByRole('link', { name: 'CV' })
+    const cv = page.getByRole('banner').getByRole('link', { name: 'CV' })
     await expect(cv).toBeVisible()
     await page.keyboard.press('Tab')
     for (const name of ['Projects', 'About']) {
@@ -68,7 +68,7 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Menu' }).tap()
     await page.getByRole('link', { name: /Français/ }).tap()
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
-    await expect(page.getByRole('link', { name: 'CV' })).toBeHidden()
+    await expect(page.getByRole('banner').getByRole('link', { name: 'CV' })).toBeHidden()
   })
 })
 
@@ -78,7 +78,7 @@ test('a menu left open on a narrow window returns to the bar when the window wid
   await page.getByRole('button', { name: 'Menu' }).click()
   await page.setViewportSize({ width: 1280, height: 720 })
   const header = (await page.getByRole('banner').boundingBox())!
-  const cv = (await page.getByRole('link', { name: 'CV' }).boundingBox())!
+  const cv = (await page.getByRole('banner').getByRole('link', { name: 'CV' }).boundingBox())!
   expect(cv.y + cv.height).toBeLessThanOrEqual(header.y + header.height)
 })
 

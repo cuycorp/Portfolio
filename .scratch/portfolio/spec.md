@@ -163,6 +163,7 @@ Order: hero, Scenes, About, Contact. Navigation: name, Projects (to the Scenes),
 ### Contact (prototyped, after nathalytorpoco.com/contact)
 
 - The last section of the homepage. Links on the left (CV, LinkedIn, GitHub); heading, a short introduction and the form on the right (name, email, message, all required). Below: name with year and city, an email link, and "Francesca Camarena" in halftone dots across the full width. On phones the form comes first.
+- The email link writes to cuycorp@gmail.com (Francesca's choice, 2026-12-11). The name's dots are in Robot Playground's Accent Colour, as in the prototype.
 - The last Scene's dots are gone by the time Contact reaches mid-screen, so they never sit behind the form.
 - GitHub Pages cannot receive a form, so how it sends messages is decided in its own ticket (`issues/01`). The form replaces the earlier decision to have none. The next point assumes a hosted form service.
 - The form shows sending, sent and failed states. A failure keeps the visitor's text and offers the email link. A hidden decoy field filters out spam bots.
