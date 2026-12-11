@@ -1,5 +1,5 @@
+import { About } from '../components/About'
 import { Hero } from '../components/Hero'
-import { Profile } from '../components/Profile'
 import { Scenes } from '../components/Scenes'
 import { HOME_META } from '../content/home'
 import { langOf, langOfUrl } from '../i18n'
@@ -26,7 +26,7 @@ export default function Home({ loaderData: featured }: Route.ComponentProps) {
     <main>
       <Hero />
       <Scenes projects={featured} />
-      <Profile />
+      <About />
     </main>
   )
 }

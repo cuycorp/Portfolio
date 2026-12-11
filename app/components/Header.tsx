@@ -3,12 +3,12 @@ import { Link, useLocation } from 'react-router'
 import { cvUrl } from '../cv'
 import { useIsNotFound, useLang } from '../i18n'
 import { homeSectionPath, scenesPath } from '../projects/paths'
-import { ABOUT_ID, EDUCATION_ID } from './Profile'
+import { ABOUT_ID } from './About'
 import { LanguageSwitch } from './LanguageSwitch'
 
 const LABELS = {
-  en: { nav: 'Main', menu: 'Menu', projects: 'Projects', education: 'Education', about: 'About', cv: 'CV' },
-  fr: { nav: 'Principale', menu: 'Menu', projects: 'Projets', education: 'Formation', about: 'À propos', cv: 'CV' },
+  en: { nav: 'Main', menu: 'Menu', projects: 'Projects', about: 'About', cv: 'CV' },
+  fr: { nav: 'Principale', menu: 'Menu', projects: 'Projets', about: 'À propos', cv: 'CV' },
 } as const
 
 const MENU_ID = 'site-menu'
@@ -17,8 +17,8 @@ const WIDE = '(min-width: 47.5rem)'
 
 /**
  * The header every page shares: the name (to the top of the homepage), then the
- * navigation, whose "Projects", "Education" and "About" lead to those parts of the
- * homepage, from any page. Below 760px the navigation folds behind a Menu button. The fold uses the
+ * navigation, whose "Projects" and "About" lead to those parts of the homepage, from
+ * any page. Below 760px the navigation folds behind a Menu button. The fold uses the
  * browser's popover, which opens and closes by mouse, touch and keyboard (Escape, or a
  * click outside), and works before any script has loaded. From 760px up the same list
  * is simply shown in the bar.
@@ -67,9 +67,6 @@ export function Header() {
       >
         <Link to={scenesPath(lang)} className="underline underline-offset-4">
           {t.projects}
-        </Link>
-        <Link to={homeSectionPath(lang, EDUCATION_ID)} className="underline underline-offset-4">
-          {t.education}
         </Link>
         <Link to={homeSectionPath(lang, ABOUT_ID)} className="underline underline-offset-4">
           {t.about}
