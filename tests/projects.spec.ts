@@ -41,13 +41,6 @@ for (const lang of ['en', 'fr'] as const) {
       await expect(page.getByRole('navigation', { name: lang === 'en' ? 'More projects' : 'Autres projets' }).getByRole('link')).toHaveCount(3)
     })
   }
-
-  test(`the ${lang} index lists the Projects in their chosen order`, async ({ page }) => {
-    await page.goto(`${lang}/projects/`)
-    const entries = page.locator('main').getByRole('listitem')
-    await expect(entries).toHaveCount(PROJECTS.length)
-    for (const [i, project] of PROJECTS.entries()) await expect(entries.nth(i)).toContainText(project[lang])
-  })
 }
 
 const TEXTILE = {
@@ -83,15 +76,3 @@ for (const lang of ['en', 'fr'] as const) {
   })
 }
 
-for (const lang of ['en', 'fr'] as const) {
-  test(`the ${lang} header's Projects link leads to the index, which opens Textile Inspection`, async ({ page }) => {
-    await page.goto(`${lang}/`)
-    await page.getByRole('banner').getByRole('link', { name: lang === 'en' ? 'Projects' : 'Projets' }).click()
-    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}${lang}/projects/$`))
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(lang === 'en' ? 'Projects' : 'Projets')
-    await page.getByRole('link', { name: new RegExp(TEXTILE[lang].name) }).click()
-    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}${lang}/projects/textile-inspection/$`))
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTILE[lang].name)
-    await expect(page.getByRole('heading', { level: 2, name: TEXTILE[lang].results })).toBeVisible()
-  })
-}

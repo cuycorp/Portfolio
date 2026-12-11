@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { cvUrl } from '../cv'
 import { useIsNotFound, useLang } from '../i18n'
-import { projectsPath } from '../projects/paths'
+import { scenesPath } from '../projects/paths'
 import { LanguageSwitch } from './LanguageSwitch'
 
 const LABELS = {
@@ -16,7 +16,7 @@ const WIDE = '(min-width: 47.5rem)'
 
 /**
  * The header every page shares: the name (to the top of the homepage), then the
- * navigation. Below 760px the navigation folds behind a Menu button. The fold uses the
+ * navigation, whose "Projects" leads to the homepage's Scenes. Below 760px the navigation folds behind a Menu button. The fold uses the
  * browser's popover, which opens and closes by mouse, touch and keyboard (Escape, or a
  * click outside), and works before any script has loaded. From 760px up the same list
  * is simply shown in the bar.
@@ -65,9 +65,9 @@ export function Header() {
           'md:static md:flex md:min-w-0 md:flex-row md:items-center md:gap-8 md:overflow-visible md:border-0 md:bg-transparent md:p-0',
         ].join(' ')}
       >
-        <NavLink to={projectsPath(lang)} end className="underline underline-offset-4">
+        <Link to={scenesPath(lang)} className="underline underline-offset-4">
           {t.projects}
-        </NavLink>
+        </Link>
         <a href={cvUrl(lang)} type="application/pdf" hrefLang={lang} className="underline underline-offset-4">
           {t.cv}
         </a>

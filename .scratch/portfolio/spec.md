@@ -54,7 +54,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 26. As a visitor, I want short silent looping videos as well as images, so that I can see machines moving.
 27. As a visitor, I want previous and next Project links at the end, so that I can keep exploring.
 28. As a visitor, I want Francesca's name in the header to lead to the top of the homepage, so that I can start again.
-29. As a visitor, I want an index of every Project, so that I can find those that are not Featured.
+29. (Withdrawn 2026-12-10: Francesca dropped the Project index as redundant with the Scenes. A Project that is not Featured is reached through the previous and next links of the Project pages.)
 
 ### Background and contact
 
@@ -117,14 +117,14 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Routes and languages
 
-- Every page exists under an English and a French prefix: homepage, Project index, and one page per Project. The bare root leads to English.
+- Every page exists under an English and a French prefix: homepage and one page per Project (no Project index: Francesca's decision, 2026-12-10). The bare root leads to English.
 - The language switch goes to the same page in the other language.
 - A missing French text falls back to English, per Project.
 - Each page has its own title, description, link preview, and pointer to its other-language version.
 
 ### Homepage
 
-Order: hero, Scenes, link to all Projects, About, Experience, Education (ending with Honors), Contact. Navigation: name, Projects, Education, About, CV, LinkedIn (once Francesca supplies it, ticket 11), EN/FR.
+Order: hero, Scenes, About, Experience, Education (ending with Honors), Contact. Navigation: name, Projects (to the Scenes), Education, About, CV, LinkedIn (once Francesca supplies it, ticket 11), EN/FR.
 
 ### Hero (settled by the prototype: variant A, "Toolpath")
 
@@ -142,7 +142,7 @@ Order: hero, Scenes, link to all Projects, About, Experience, Education (ending 
 ### Scenes (settled by the prototype: variant A)
 
 - Order and Accent Colours: Robot Playground `#FF6A2B`, Textile Inspection `#4F5BFF`, Tokenscope `#1ED98A`.
-- One fixed full-screen 2D canvas sits behind the text, over a sparse drifting starfield. The picture starts on the right and swaps sides each Scene. The text scrolls past on the other side.
+- One fixed full-screen canvas sits behind the text, over a sparse drifting starfield. It draws with WebGL, and with stamped dots (copies of a pre-drawn circle) where a browser has no WebGL (Francesca's decision, 2026-12-11: the prototype's 2D curves ran at 2 fps on her 2.2× laptop screen, stamps at 16). The picture starts on the right and swaps sides each Scene. The text scrolls past on the other side.
 - **Pictures:** Textile Inspection uses the photo of the camera on its machine. The other two use a generated placeholder (the Project name in large letters over an accent-coloured shape) until real images arrive.
 - **Colours:** the site has one look, Night: light lettering and accent-tinted dots on near-black, whatever the visitor's system prefers. For photos, bright areas get the big dots. (Francesca's decision, 2026-12-09: the Day theme and its switch were dropped. The prototype's Day branches need not be ported.)
 - **The morph is a pure function of one number**, from the prototype: `p` is 0 at the hero, 1 to N at each Scene, and N+1 after the last. Scroll position alone sets `p`, which is what makes it reversible.
@@ -155,8 +155,9 @@ Order: hero, Scenes, link to all Projects, About, Experience, Education (ending 
 | Cursor push | Up to 40 px, within 130 px of the cursor |
 | Scroll | Follows the scrollbar with a slight glide that is the same at any frame rate |
 | Rest | The first and last 15% of the scroll between two Scenes |
+| Scene height | On wide screens, 1.5 screens, with the text pinned mid-screen for the extra half: it holds still while the dots rest, as in the prototype (dropped in the port, restored 2026-12-11 after the dots trailed the text) |
 
-- **Speed:** these settings make about 16,000 dots. Drawing each colour as one huge path ran at 4 fps; drawing circles in groups of 64 ran at 31 to 52 fps in a headless browser. Aim for 60 fps on a typical laptop and never below 30. If a machine cannot keep up, use fewer dots. Stop drawing when the Scenes or the tab are out of view.
+- **Speed:** these settings make about 16,000 dots. Drawing each colour as one huge path ran at 4 fps; drawing circles in groups of 64 ran at 31 to 52 fps in a headless browser. On a 2.2× laptop screen with built-in graphics, the curves fell to 2 fps: the graphics card, not the dots' movement, was the limit, hence WebGL. Aim for 60 fps on a typical laptop and never below 30. If a machine cannot keep up, use fewer dots. Stop drawing when the Scenes or the tab are out of view.
 - **Clicking:** one link covers the screen and always targets the Project whose dots are showing. One link per section was rejected, because a section's position and the visible picture disagree mid-scroll. The hero and later sections are not covered. Each Scene also has a visible "View project" link, which is the accessible one.
 
 ### Contact (prototyped, after nathalytorpoco.com/contact)
@@ -222,7 +223,7 @@ What to cover:
 - **Project pages:** sections in order, empty ones absent, previous and next wrap around.
 - **CV:** the link matches the page language.
 - **Content errors:** building with a deliberately broken Project fails and names the file. This uses the same seam, since the build is its first half.
-- **Adding a Project:** building with an extra Project folder makes it appear in the index with its own page.
+- **Adding a Project:** building with an extra Project folder gives it its own page in both languages.
 
 Prior art: none in the codebase yet. This suite sets the pattern.
 

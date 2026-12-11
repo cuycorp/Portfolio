@@ -8,7 +8,7 @@
 
 Spec: "Scenes (settled by the prototype: variant A)". Port the prototype's dot engine, neighbour pairing and scroll-to-`p` mapping from the branch `prototype/hero-scenes`, with the settings above; drop the variants, the trigger morph, the other pairings, the Tune panel and the frame-rate readout.
 
-- [ ] One fixed full-screen 2D canvas behind the text, over a sparse drifting starfield.
+- [ ] One fixed full-screen canvas (WebGL, stamped dots without it) behind the text, over a sparse drifting starfield.
 - [ ] The morph is a pure function of one number `p`, set by scroll position alone: 0 at the hero, 1 to N at each Scene, N+1 after the last. That is what makes it reversible.
 - [ ] Each Scene rests for the first and last 15% of the scroll between two Scenes.
 - [ ] The scroll follows the scrollbar with a slight glide that is the same at any frame rate.

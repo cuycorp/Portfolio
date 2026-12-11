@@ -7,7 +7,6 @@ export default [
   ...LANGS.flatMap((lang) =>
     prefix(lang, [
       index('routes/home.tsx', { id: `home-${lang}` }),
-      route('projects', 'routes/projects.tsx', { id: `projects-${lang}` }),
       route('projects/:slug', 'routes/project.tsx', { id: `project-${lang}` }),
     ]),
   ),

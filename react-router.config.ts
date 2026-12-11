@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { Config } from '@react-router/dev/config'
 import { LANGS } from './app/i18n.ts'
 import { loadProjects } from './app/projects/content.server.ts'
-import { projectPath, projectsPath } from './app/projects/paths.ts'
+import { projectPath } from './app/projects/paths.ts'
 import { BASE_PATH, BUILD_DIR } from './site.config.ts'
 
 export default {
@@ -18,7 +18,6 @@ export default {
       '/404',
       ...LANGS.flatMap((lang) => [
         `/${lang}/`,
-        projectsPath(lang),
         ...projects.map((p) => projectPath(lang, p.slug)),
       ]),
     ]

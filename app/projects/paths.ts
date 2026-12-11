@@ -3,8 +3,11 @@ import type { Lang } from '../i18n'
 /** A Project's page, as a path inside the site: "/en/projects/<project>/". */
 export const projectPath = (lang: Lang, slug: string) => `/${lang}/projects/${slug}/`
 
-/** The Project index, as a path inside the site. */
-export const projectsPath = (lang: Lang) => `/${lang}/projects/`
+/** The id of the homepage's Scenes, the Featured Projects. */
+export const SCENES_ID = 'projects'
+
+/** The homepage's Scenes, as a path inside the site: what the navigation's "Projects" opens. */
+export const scenesPath = (lang: Lang) => `/${lang}/#${SCENES_ID}`
 
 /** Where a Project's media files are published, inside the site. */
 export const MEDIA_FOLDER = 'media'

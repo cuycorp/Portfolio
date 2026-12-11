@@ -18,7 +18,7 @@ export type Dot = { x: number; y: number; r: number; ink: number }
 export const SPACING = 5
 
 /** The largest dot's radius, as a share of the spacing (spec: "Dot size"). */
-const MAX_RADIUS = 0.33
+export const MAX_RADIUS = 0.33
 
 /** Rows are this much closer than columns, and every other row shifts half a step. */
 const ROW = Math.sqrt(3) / 2
@@ -30,15 +30,15 @@ const CELL = 4
 const SMALLEST = 0.06
 
 /** The lettering colour, matching the site's --color-ink. */
-const LIGHT: RGB = [243, 244, 242]
+export const LIGHT: RGB = [243, 244, 242]
 
 /** How many shades between the Accent Colour and LIGHT a dot can take. */
-const SHADES = 5
+export const SHADES = 5
 
 /** Dots drawn per path. One path for thousands of dots is far slower (spec: "Speed"). */
-const BATCH = 64
+export const BATCH = 64
 
-type RGB = [number, number, number]
+export type RGB = [number, number, number]
 
 /** The dots of a picture `w` by `h` pixels. */
 export function sample(paint: Paint, w: number, h: number, spacing = SPACING): Dot[] {
@@ -104,7 +104,7 @@ export function drawDots(c: CanvasRenderingContext2D, dots: Dot[], accent: strin
   }
 }
 
-const rgb = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as RGB
+export const rgb = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as RGB
 
 /**
  * A photo, cropped to fill the drawing. Bright areas get the big dots, and only the

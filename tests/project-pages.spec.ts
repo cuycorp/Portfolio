@@ -136,11 +136,6 @@ test('a Project without a picture shows its name in large letters where the pict
   // It repeats the name written below, so screen readers hear the name once, and no picture.
   await expect(main.getByRole('heading', { name: 'Third Fixture' })).toHaveCount(1)
   await expect(main.getByRole('img')).toHaveCount(1) // only the gallery's picture
-
-  await page.goto('en/projects/')
-  const entry = page.getByRole('link', { name: /Third Fixture/ })
-  await expect(entry).toBeVisible()
-  await expect(entry.getByText('Third Fixture', { exact: true }).first()).toBeVisible()
 })
 
 test('previous and next lead through the Projects in order, wrapping around at both ends', async ({ page }) => {
@@ -178,15 +173,12 @@ test('Back to top returns to the top of the page', async ({ page }) => {
 })
 
 for (const lang of ['en', 'fr'] as const) {
-  test(`every Project folder appears in the ${lang} index, in order, with its own page`, async ({ page }) => {
-    await page.goto(`${lang}/projects/`)
+  test(`every Project folder has its own ${lang} page`, async ({ page }) => {
     const titles = lang === 'en' ? ['First Fixture', 'Second Fixture', 'Third Fixture'] : ['Premier test', 'Second Fixture', 'Troisième test']
-    const entries = page.locator('main').getByRole('listitem')
-    await expect(entries).toHaveCount(3)
-    for (const [i, title] of titles.entries()) await expect(entries.nth(i)).toContainText(title)
-
-    await page.getByRole('link', { name: /Second Fixture/ }).click()
-    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}${lang}/projects/second-fixture/$`))
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Second Fixture')
+    for (const [i, slug] of ['first-fixture', 'second-fixture', 'third-fixture'].entries()) {
+      const response = await page.goto(`${lang}/projects/${slug}/`)
+      expect(response?.status()).toBe(200)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(titles[i])
+    }
   })
 }

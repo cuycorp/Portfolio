@@ -69,7 +69,8 @@ test('the two homepages describe themselves in their own language', async ({ pag
   expect(fr).not.toEqual(en)
 })
 
-for (const address of ['no-such-page', 'en/no-such-page/', 'fr/projets/rien']) {
+// en/projects/ was once an index of every Project: Francesca dropped it, as the Scenes show them.
+for (const address of ['no-such-page', 'en/no-such-page/', 'fr/projets/rien', 'en/projects/']) {
   test(`a bad address (${address}) shows a helpful "not found" page`, async ({ page }) => {
     const response = await page.goto(address)
     expect(response?.status()).toBe(404)

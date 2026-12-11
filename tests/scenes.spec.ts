@@ -30,32 +30,82 @@ for (const lang of ['en', 'fr'] as const) {
 /** A Scene, found by its Project's name. */
 const sceneOf = (page: Page, name: string) => page.getByRole('region', { name })
 
-/** Brings a Scene into view, and gives a point on it away from its text: where its picture is. */
-async function spotOnPicture(page: Page, name: string) {
-  const scene = sceneOf(page, name)
-  await scene.scrollIntoViewIfNeeded()
-  const box = (await scene.boundingBox())!
-  const text = (await scene.getByRole('heading').boundingBox())!
+type Point = { x: number; y: number }
+
+/** The address a click at this point would open, as the browser shows it on hover; null for none. */
+const linkAt = (page: Page, { x, y }: Point) =>
+  page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href') ?? null, [x, y])
+
+/** The address of a Project's page. */
+const projectAddress = (slug: string, lang = 'en') => `${BASE_PATH}${lang}/projects/${slug}/`
+
+/**
+ * Brings a Scene into view, and gives a point on it away from its text: where its picture
+ * is. On wide screens the dots glide into the picture after the scroll, so this also waits
+ * until a click there would open the Scene's Project: as soon as its picture is showing.
+ */
+async function spotOnPicture(page: Page, scene: (typeof SCENES)[number], lang: 'en' | 'fr' = 'en') {
+  const section = sceneOf(page, scene[lang])
+  await section.scrollIntoViewIfNeeded()
+  const box = (await section.boundingBox())!
+  const text = (await section.getByRole('heading').boundingBox())!
   // Wide screens: the side the text is not on. Phones: above the text.
   const textOnLeft = text.x + text.width / 2 < box.x + box.width / 2
-  return text.width < box.width / 2
-    ? { x: box.x + box.width * (textOnLeft ? 0.75 : 0.25), y: box.y + box.height / 2 }
-    : { x: box.x + box.width / 2, y: (box.y + text.y) / 2 }
+  const spot =
+    text.width < box.width / 2
+      ? { x: box.x + box.width * (textOnLeft ? 0.75 : 0.25), y: box.y + box.height / 2 }
+      : { x: box.x + box.width / 2, y: (box.y + text.y) / 2 }
+  await expect.poll(() => linkAt(page, spot)).toBe(projectAddress(scene.slug, lang))
+  return spot
 }
 
 for (const [k, scene] of SCENES.entries()) {
   test(`a click anywhere on Scene ${k + 1} opens ${scene.en}`, async ({ page }) => {
     await page.goto('en/')
-    const { x, y } = await spotOnPicture(page, scene.en)
+    const { x, y } = await spotOnPicture(page, scene)
     await page.mouse.click(x, y)
     await expect(page).toHaveURL(new RegExp(`${BASE_PATH}en/projects/${scene.slug}/$`))
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(scene.en)
   })
 }
 
+for (const [k, scene] of SCENES.entries()) {
+  if (k === 0) continue
+  const before = SCENES[k - 1]
+  test(`a click straight after the morph from ${before.en} to ${scene.en} opens ${scene.en}`, async ({ page }) => {
+    await page.goto('en/')
+    await spotOnPicture(page, before)
+    const { x, y } = await spotOnPicture(page, scene)
+    await page.mouse.click(x, y)
+    await expect(page).toHaveURL(new RegExp(`${projectAddress(scene.slug)}$`))
+  })
+}
+
+test('scrolling to a later Scene and back, then clicking, opens the earlier one', async ({ page }) => {
+  await page.goto('en/')
+  await spotOnPicture(page, SCENES[0])
+  await spotOnPicture(page, SCENES[2])
+  const { x, y } = await spotOnPicture(page, SCENES[0])
+  await page.mouse.click(x, y)
+  await expect(page).toHaveURL(new RegExp(`${projectAddress(SCENES[0].slug)}$`))
+})
+
+test('a click on the hero opens no Project, even with the first Scene on screen', async ({ page }) => {
+  await page.goto('en/')
+  // Half-way between the hero and the first Scene: the hero's lower part is still on screen.
+  const hero = page.locator('main > section').first()
+  await page.mouse.wheel(0, (await hero.boundingBox())!.height / 2)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+  const heroBox = (await hero.boundingBox())!
+  const onHero = { x: heroBox.x + heroBox.width * 0.1, y: heroBox.y + heroBox.height * 0.9 }
+  await expect.poll(() => linkAt(page, onHero)).toBeNull()
+  await page.mouse.click(onHero.x, onHero.y)
+  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}en/$`))
+})
+
 test('a modified click on a Scene opens its Project in a new tab, and the homepage stays', async ({ page, context }) => {
   await page.goto('en/')
-  const { x, y } = await spotOnPicture(page, SCENES[1].en)
+  const { x, y } = await spotOnPicture(page, SCENES[1])
   await page.mouse.move(x, y)
   const [tab] = await Promise.all([
     context.waitForEvent('page'),
@@ -95,7 +145,7 @@ async function sceneShowing(page: Page, name: string) {
 for (const [k, scene] of SCENES.entries()) {
   test(`going back from ${scene.en} lands on Scene ${k + 1}`, async ({ page }) => {
     await page.goto('en/')
-    const { x, y } = await spotOnPicture(page, scene.en)
+    const { x, y } = await spotOnPicture(page, scene)
     await page.mouse.click(x, y)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(scene.en)
     await page.goBack()
@@ -104,19 +154,30 @@ for (const [k, scene] of SCENES.entries()) {
   })
 }
 
-test('a link to every Project follows the Scenes', async ({ page }) => {
-  await page.goto('fr/')
-  const all = page.getByRole('link', { name: /Tous les projets/ })
-  const lastScene = (await sceneOf(page, SCENES[2].fr).boundingBox())!
-  expect((await all.boundingBox())!.y).toBeGreaterThan(lastScene.y + lastScene.height)
-  await all.click()
-  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}fr/projects/$`))
-})
+for (const lang of ['en', 'fr'] as const) {
+  test(`the ${lang} navigation's "Projects" leads to the first Scene, from a Project's page too`, async ({ page }) => {
+    const projects = { en: 'Projects', fr: 'Projets' }[lang]
+    await page.goto(`${lang}/projects/${SCENES[2].slug}/`)
+    await page.getByRole('banner').getByRole('link', { name: projects }).click()
+    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}${lang}/#projects$`))
+    await expect.poll(() => sceneShowing(page, SCENES[0][lang])).toBe(true)
+  })
+}
 
 test('only Featured Projects become Scenes', async ({ page }) => {
   // Of the three fixture Projects, only the first is Featured.
   await page.goto(`${FIXTURE_SITE}en/`)
   await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(['First Fixture'])
+})
+
+test('on a machine too slow for the morph, the dots spread wider', async ({ page }) => {
+  // A processor slowed fourfold keeps the morph below 30 frames a second.
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  await page.goto('en/')
+  await sceneOf(page, SCENES[0].en).scrollIntoViewIfNeeded()
+  const spacing = () => page.locator('canvas[data-spacing]').getAttribute('data-spacing').then(Number)
+  await expect.poll(spacing, { timeout: 20_000 }).toBeGreaterThan(5)
 })
 
 test.describe('on a phone', () => {
@@ -136,7 +197,7 @@ test.describe('on a phone', () => {
 
   test('a tap on a Scene\'s picture opens its Project', async ({ page }) => {
     await page.goto('en/')
-    const { x, y } = await spotOnPicture(page, SCENES[2].en)
+    const { x, y } = await spotOnPicture(page, SCENES[2])
     await page.touchscreen.tap(x, y)
     await expect(page).toHaveURL(new RegExp(`${BASE_PATH}en/projects/${SCENES[2].slug}/$`))
   })

@@ -13,7 +13,7 @@ The ordered breakdown of a **Project** from idea to result: a summary of role an
 _Avoid_: Case study, write-up, process
 
 **Featured Project**:
-A **Project** chosen to appear as a **Scene** on the homepage. Every **Project** appears in the project index; only a handful are featured at a time.
+A **Project** chosen to appear as a **Scene** on the homepage. Every **Project** has its own page; only a handful are featured at a time.
 _Avoid_: Highlight, pinned project
 
 **Scene**:
