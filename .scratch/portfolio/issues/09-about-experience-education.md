@@ -33,7 +33,8 @@ Spec: "Background and contact" user stories, "Content", "Facts for the first ver
 
 - Experience runs most recent first, so Creditex (2021–2022, corrected) comes before Andes Technology (2020–2021), not after it as on the CV.
 - The CV dates the WFP internship "2022" and gives no city, so the site shows neither month nor city for it.
-- Each role keeps three or four of the CV's bullets, shortened. Left out: the covenant-clause catalog (Management Solutions) and the 3D-printer training's link to client engagement wording.
+- Each role keeps three or four of the CV's bullets, shortened. Left out from Management Solutions: the covenant-clause catalog, and the Bitbucket set-up and PySpark refactoring.
+- École 42 is placed in "France", as on the CV. The PUCP degree stays "BSc" in French too, since a French *licence* would undersell it: to confirm.
 - The UWC honor uses the ticket's wording and year (2015), not the CV's (2018). "Honorable mention" follows the site's American "Honors".
 - Skills are the CV's "Programming" list; its "Fields of Interest" are left out.
-- About keeps all four of Francesca's paragraphs, lightly shortened.
+- About keeps all four of Francesca's paragraphs, lightly edited; nothing of hers is dropped.

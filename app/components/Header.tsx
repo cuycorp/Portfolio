@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { cvUrl } from '../cv'
 import { useIsNotFound, useLang } from '../i18n'
 import { homeSectionPath, scenesPath } from '../projects/paths'
-import { ABOUT_ID, EDUCATION_ID } from './Background'
+import { ABOUT_ID, EDUCATION_ID } from './Profile'
 import { LanguageSwitch } from './LanguageSwitch'
 
 const LABELS = {

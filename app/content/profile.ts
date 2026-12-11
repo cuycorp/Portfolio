@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n'
+import type { Period } from '../period'
 
 /**
  * Who Francesca is and where she has been: the homepage's About, Experience and
@@ -19,12 +20,6 @@ export type About = {
   skills: string[]
   languages: { name: Text; level: Text }[]
 }
-
-/**
- * When something started and ended, as "2023-12" (a month) or "2022" (a year). Without
- * `to`, it is still going on. A period within one year has the same `from` and `to`.
- */
-export type Period = { from: string; to?: string }
 
 export type Experience = {
   role: Text
@@ -50,13 +45,13 @@ export const ABOUT: About = {
     en: [
       'I’m a mechatronics engineer building at the intersection of robotics, software and AI. My background spans automation, consulting and innovation projects, where I learned to approach complex systems from both a technical and a user-centered perspective.',
       'I’m building a modern robot learning platform, and a collaborative platform that helps engineering teams understand their LLM spending and optimize its usage. I’m particularly interested in robot learning, sim-to-real deployment, and systems that move from experimentation to reliable execution in the real world.',
-      'Engineering taught me to understand systems deeply, build on the state of the art and design planned solutions. Software and robotics taught me to execute, deploy, and use failure as feedback. Through École 42 and open-source communities, I’ve learned how much further a project can go when knowledge and complementary skills are shared.',
-      'I now live in Paris, building in the software and embodied AI space, and learning along the way.',
+      'Engineering taught me to understand systems deeply, build on the state of the art and design planned solutions. Software and robotics taught me to execute, deploy, and use failure as feedback. I enjoy working on technical problems while collaborating with people from different backgrounds. Through École 42 and open-source communities, I’ve learned how much further a project can go when knowledge and complementary skills are shared.',
+      'I now live in Paris, building in the software and embodied AI space and continuously learning along the way.',
     ],
     fr: [
       'Je suis ingénieure mécatronicienne et je construis à la croisée de la robotique, du logiciel et de l’IA. Mon parcours couvre l’automatisation, le conseil et des projets d’innovation, où j’ai appris à aborder les systèmes complexes sous un angle à la fois technique et centré sur l’utilisateur.',
       'Je développe une plateforme moderne d’apprentissage robotique, ainsi qu’une plateforme collaborative qui aide les équipes d’ingénierie à comprendre leurs dépenses en LLM et à en optimiser l’usage. Je m’intéresse particulièrement à l’apprentissage robotique, au passage de la simulation au réel (sim-to-real) et aux systèmes qui vont de l’expérimentation à une exécution fiable dans le monde réel.',
-      'L’ingénierie m’a appris à comprendre les systèmes en profondeur, à m’appuyer sur l’état de l’art et à concevoir des solutions planifiées. Le logiciel et la robotique m’ont appris à exécuter, à déployer et à faire de l’échec un retour d’expérience. À l’École 42 et dans les communautés open source, j’ai compris jusqu’où un projet peut aller quand les connaissances et les compétences complémentaires se partagent.',
+      'L’ingénierie m’a appris à comprendre les systèmes en profondeur, à m’appuyer sur l’état de l’art et à concevoir des solutions planifiées. Le logiciel et la robotique m’ont appris à exécuter, à déployer et à faire de l’échec un retour d’expérience. J’aime travailler sur des problèmes techniques en collaborant avec des personnes d’horizons différents. À l’École 42 et dans les communautés open source, j’ai compris jusqu’où un projet peut aller quand les connaissances et les compétences complémentaires se partagent.',
       'Je vis aujourd’hui à Paris, où je construis dans le logiciel et l’IA incarnée, en continuant d’apprendre en chemin.',
     ],
   },
@@ -124,7 +119,7 @@ export const EXPERIENCE: Experience[] = [
         'Conception et réalisation d’un système automatisé d’inspection des tissus : choix des composants, liaison entre le PC et l’automate en Python, et base de données des défauts.',
         'Réalisation de l’interface d’enregistrement des images et d’affichage des statistiques de qualité.',
         'Tableaux de bord Power BI utilisés par les superviseurs pour coordonner le contrôle qualité.',
-        'Pilotage des jalons du projet et d’une équipe de deux personnes, livré dans les délais.',
+        'Pilotage des jalons du projet et d’une équipe de deux personnes, projet livré dans les délais.',
       ],
     },
   },
@@ -154,7 +149,7 @@ export const EDUCATION: Education[] = [
   {
     degree: { en: 'MSc, Computer Software Engineering', fr: 'MSc, génie logiciel' },
     school: { en: 'École 42', fr: 'École 42' },
-    place: { en: 'Paris, France', fr: 'Paris, France' },
+    place: { en: 'France', fr: 'France' },
     period: { from: '2024' },
     about: {
       en: 'A project-based, peer-to-peer programme: systems programming in C, Linux, Git and shell, with extensive team projects.',
@@ -162,7 +157,7 @@ export const EDUCATION: Education[] = [
     },
   },
   {
-    degree: { en: 'BSc, Mechatronics Engineering', fr: 'Licence, génie mécatronique' },
+    degree: { en: 'BSc, Mechatronics Engineering', fr: 'BSc, génie mécatronique' },
     school: { en: 'Pontifical Catholic University of Peru', fr: 'Université pontificale catholique du Pérou' },
     place: { en: 'Lima, Peru', fr: 'Lima, Pérou' },
     period: { from: '2017', to: '2022' },
@@ -186,7 +181,7 @@ export const HONORS: Honor[] = [
       en: 'Selected for a half scholarship to United World College, India: one of 500 applicants chosen across Peru',
       fr: 'Sélectionnée pour une demi-bourse au United World College, en Inde : parmi 500 candidats retenus dans tout le Pérou',
     },
-    from: { en: 'United World Colleges', fr: 'United World Colleges' },
+    from: { en: 'United World College of India, Pune', fr: 'United World College of India, Pune' },
     year: '2015',
   },
   {

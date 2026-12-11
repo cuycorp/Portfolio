@@ -1,10 +1,10 @@
-import { ABOUT, EDUCATION, EXPERIENCE, HONORS } from '../content/background'
-import { formatPeriod } from '../content/period'
+import { ABOUT, EDUCATION, EXPERIENCE, HONORS } from '../content/profile'
 import { useLang } from '../i18n'
+import { formatPeriod } from '../period'
 
-/** The ids of the homepage's sections after the Scenes: the navigation leads to two of them. */
+/** The ids of the homepage's sections after the Scenes: the navigation leads to About and Education. */
 export const ABOUT_ID = 'about'
-export const EXPERIENCE_ID = 'experience'
+const EXPERIENCE_ID = 'experience'
 export const EDUCATION_ID = 'education'
 
 const LABELS = {
@@ -12,16 +12,16 @@ const LABELS = {
   fr: { about: 'À propos', experience: 'Expérience', education: 'Formation', honors: 'Distinctions', skills: 'Compétences', languages: 'Langues', photo: 'Photo de Francesca Camarena, à venir' },
 } as const
 
-/** Each section's heading, the size of the Project pages' Story headings. */
+/** Each section's heading: a size between the Project page's title and its Story headings. */
 const HEADING = 'text-4xl font-semibold tracking-tight md:text-6xl'
 const SUBHEADING = 'text-sm font-semibold tracking-wide text-muted uppercase'
 
 /**
- * The homepage after the Scenes: who Francesca is (About) and where she has been
- * (Experience, then Education ending with Honors). Its text lives in
- * app/content/background.ts.
+ * The homepage after the Scenes, Francesca's profile: who she is (About) and where she
+ * has been (Experience, then Education ending with Honors). Its text lives in
+ * app/content/profile.ts.
  */
-export function Background() {
+export function Profile() {
   return (
     <>
       <AboutSection />
@@ -90,15 +90,16 @@ function ExperienceSection() {
   return (
     <Section id={EXPERIENCE_ID} heading={LABELS[lang].experience}>
       <Timeline>
-        {EXPERIENCE.map((job) => (
-          <TimelineEntry key={job.company.en} when={formatPeriod(job.period, lang)}>
-            <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{job.company[lang]}</h3>
-            <p className="mt-1 text-lg">
-              {job.role[lang]}
-              {job.place && <span className="text-muted"> · {job.place[lang]}</span>}
-            </p>
+        {EXPERIENCE.map((entry) => (
+          <TimelineEntry
+            key={entry.company.en + entry.period.from}
+            when={formatPeriod(entry.period, lang)}
+            title={entry.company[lang]}
+            detail={entry.role[lang]}
+            place={entry.place?.[lang]}
+          >
             <ul className="mt-5 grid list-disc gap-2 pl-5 leading-relaxed text-pretty marker:text-muted">
-              {job.contributions[lang].map((c) => (
+              {entry.contributions[lang].map((c) => (
                 <li key={c}>{c}</li>
               ))}
             </ul>
@@ -115,14 +116,15 @@ function EducationSection() {
   return (
     <Section id={EDUCATION_ID} heading={t.education}>
       <Timeline>
-        {EDUCATION.map((school) => (
-          <TimelineEntry key={school.school.en} when={formatPeriod(school.period, lang)}>
-            <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{school.school[lang]}</h3>
-            <p className="mt-1 text-lg">
-              {school.degree[lang]}
-              <span className="text-muted"> · {school.place[lang]}</span>
-            </p>
-            {school.about && <p className="mt-4 max-w-[60ch] leading-relaxed text-pretty text-muted">{school.about[lang]}</p>}
+        {EDUCATION.map((entry) => (
+          <TimelineEntry
+            key={entry.school.en + entry.period.from}
+            when={formatPeriod(entry.period, lang)}
+            title={entry.school[lang]}
+            detail={entry.degree[lang]}
+            place={entry.place[lang]}
+          >
+            {entry.about && <p className="mt-4 max-w-[60ch] leading-relaxed text-pretty text-muted">{entry.about[lang]}</p>}
           </TimelineEntry>
         ))}
       </Timeline>
@@ -132,7 +134,7 @@ function EducationSection() {
         <h3 className={`${SUBHEADING} pt-1 md:text-right`}>{t.honors}</h3>
         <ul className="grid gap-6">
           {HONORS.map((honor) => (
-            <li key={honor.year} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-4">
+            <li key={honor.title.en} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-4">
               <span className="pt-0.5 text-muted tabular-nums">{honor.year}</span>
               <div>
                 <p className="text-lg leading-snug font-semibold text-pretty">{honor.title[lang]}</p>
@@ -151,12 +153,27 @@ function Timeline({ children }: { children: React.ReactNode }) {
   return <ol className="mt-12 grid gap-12 md:gap-16">{children}</ol>
 }
 
-function TimelineEntry({ when, children }: { when: string; children: React.ReactNode }) {
+type EntryProps = {
+  when: string
+  /** Where: the company or the school. */
+  title: string
+  /** What: the role or the degree. */
+  detail: string
+  place?: string
+  children?: React.ReactNode
+}
+
+function TimelineEntry({ when, title, detail, place, children }: EntryProps) {
   return (
     <li className="grid gap-2 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
       <p className="pt-1 text-muted tabular-nums md:text-right">{when}</p>
       <div className="relative border-l border-muted/30 pb-2 pl-8">
         <span aria-hidden="true" className="absolute top-2.5 -left-[5px] size-[9px] rounded-full bg-ink" />
+        <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h3>
+        <p className="mt-1 text-lg">
+          {detail}
+          {place && <span className="text-muted"> · {place}</span>}
+        </p>
         {children}
       </div>
     </li>
