@@ -1,1 +1,1 @@
-{ "accent": "#4F5BFF", "featured": false, "order": 1, "role": "Role", "tools": ["Tool"], "team": 1, "year": "2024", "hero": { "file": "picture.jpg", "alt": "A rectangle" }, "scene": "picture.jpg" }
+{ "accent": "#4F5BFF", "featured": false, "order": 1, "role": "Role", "tools": ["Tool"], "team": 1, "year": "2024", "hero": { "file": "picture.jpg", "alt": "A rectangle" } }

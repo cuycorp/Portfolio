@@ -9,13 +9,20 @@
   "school": "École 42",
   "links": [{ "label": { "en": "Code on GitHub", "fr": "Code sur GitHub" }, "url": "https://github.com/lynyam/tokenscope" }],
   "hero": {
-    "file": "landing-page.jpg",
+    "file": "cost-chart.jpg",
     "alt": {
-      "en": "On Tokenscope’s landing page, a preview of the analytics page with demo data: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate",
-      "fr": "Sur la page d’accueil de Tokenscope, un aperçu de la page des statistiques avec des données de démonstration : réglages de période et filtres au-dessus du coût estimé, des traces, des jetons d’entrée et de sortie, de la latence moyenne et du taux d’erreur"
+      "en": "Tokenscope’s bar chart of estimated cost by provider and model, from about $2 for the most expensive model down to a few cents, with demo data",
+      "fr": "Le graphique en barres de Tokenscope du coût estimé par fournisseur et par modèle, d’environ 2 $ pour le modèle le plus cher à quelques centimes, avec des données de démonstration"
     }
   },
   "gallery": [
+    {
+      "file": "landing-page.jpg",
+    "alt": {
+      "en": "On Tokenscope’s landing page, a preview of the analytics page with demo data: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate",
+      "fr": "Sur la page d’accueil de Tokenscope, un aperçu de la page des statistiques avec des données de démonstration : réglages de période et filtres au-dessus du coût estimé, des traces, des jetons d’entrée et de sortie, de la latence moyenne et du taux d’erreur"
+      }
+    },
     {
       "file": "assistant.jpg",
       "alt": {

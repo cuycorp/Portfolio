@@ -7,6 +7,5 @@
   "team": 4,
   "year": "2025",
   "company": "Fixture Company",
-  "hero": { "file": "picture.jpg", "alt": "A green rectangle" },
-  "scene": "picture.jpg"
+  "hero": { "file": "picture.jpg", "alt": "A green rectangle" }
 }

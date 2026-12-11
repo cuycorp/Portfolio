@@ -58,10 +58,10 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Background and contact
 
-30. As a recruiter, I want an About section with a photo, a short paragraph, skills and languages, so that I get a sense of the person.
-31. As a recruiter, I want Experience as a timeline with company, dates and key contributions, so that I can see career history without opening a PDF.
-32. As a recruiter, I want Education as a timeline, so that I can check degrees quickly.
-33. As a recruiter, I want Honors listed after Education, so that I notice them without confusing them with degrees.
+30. As a recruiter, I want an About section with a photo, one paragraph, skills and languages, so that I get a sense of the person.
+31. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
+32. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
+33. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
 34. As a recruiter, I want to open the CV in the language I am reading, so that I can file it or forward it.
 35. As a recruiter, I want to send a message from a form at the end of the homepage, so that I can get in touch without leaving the site.
 36. As a recruiter, I want a clear confirmation once my message is sent, so that I know it arrived.
@@ -82,7 +82,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Navigation and devices
 
-48. As a visitor, I want a navigation bar with Projects, Education, About, CV, LinkedIn and language, so that I can reach anything directly.
+48. As a visitor, I want a navigation bar with Projects, About, CV, LinkedIn and language, so that I can reach anything directly.
 49. As a phone visitor, I want the navigation to collapse into a menu button, so that it fits my screen.
 50. As a phone visitor, I want still halftone pictures instead of morphing dots, so that the page is smooth and saves battery.
 51. As a keyboard user, I want to see what is focused and reach everything, so that I can use the site without a mouse.
@@ -124,7 +124,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Homepage
 
-Order: hero, Scenes, About, Experience, Education (ending with Honors), Contact. Navigation: name, Projects (to the Scenes), Education, About, CV, LinkedIn (once Francesca supplies it, ticket 11), EN/FR.
+Order: hero, Scenes, About, Contact. Navigation: name, Projects (to the Scenes), About, CV, LinkedIn (once Francesca supplies it, ticket 11), EN/FR. (Francesca's decision, 2026-12-11: Experience and Education, built in ticket 09, were dropped, as her CV has them; About is her photo, one paragraph condensed from her own text, skills and languages.)
 
 ### Hero (settled by the prototype: variant A, "Toolpath")
 
@@ -143,7 +143,7 @@ Order: hero, Scenes, About, Experience, Education (ending with Honors), Contact.
 
 - Order and Accent Colours: Robot Playground `#FF6A2B`, Textile Inspection `#4F5BFF`, Tokenscope `#1ED98A`.
 - One fixed full-screen canvas sits behind the text, over a sparse drifting starfield. It draws with WebGL, and with stamped dots (copies of a pre-drawn circle) where a browser has no WebGL (Francesca's decision, 2026-12-11: the prototype's 2D curves ran at 2 fps on her 2.2× laptop screen, stamps at 16). The picture starts on the right and swaps sides each Scene. The text scrolls past on the other side.
-- **Pictures:** Textile Inspection uses the photo of the camera on its machine. The other two use a generated placeholder (the Project name in large letters over an accent-coloured shape) until real images arrive.
+- **Pictures:** each Scene is drawn from the picture at the top of its Project's page, so a visitor who opens a Scene finds the same picture (Francesca's decision, 2026-12-11). Textile Inspection: the camera on its machine. Tokenscope: its cost bar chart. Robot Playground: a drawn robot beside a simplified Devices screen. A Project without a picture, or whose top is a video, gets a generated placeholder (the Project name in large letters over an accent-coloured shape).
 - **Colours:** the site has one look, Night: light lettering and accent-tinted dots on near-black, whatever the visitor's system prefers. For photos, bright areas get the big dots. (Francesca's decision, 2026-12-09: the Day theme and its switch were dropped. The prototype's Day branches need not be ported.)
 - **The morph is a pure function of one number**, from the prototype: `p` is 0 at the hero, 1 to N at each Scene, and N+1 after the last. Scroll position alone sets `p`, which is what makes it reversible.
 - **Pairing:** all pictures are padded to the same number of dots. Dots pair with neighbours by sorting both pictures along a Z-order curve, so they travel short distances and leave almost together (12% stagger).
@@ -175,7 +175,7 @@ Order: hero, Scenes, About, Experience, Education (ending with Honors), Contact.
 ### Project page
 
 1. Header: name (to the top of the homepage), and a link back to the Scenes.
-2. Large rounded hero image or video.
+2. Its picture (the one its Scene is drawn from) or video, whole and rounded: never cropped, at most three quarters of the screen tall, never enlarged past its own size.
 3. Metadata columns: Role, Tools, Team, Year, plus Company or School and Links when present.
 4. Project name, summary, and a TL;DR link to the results.
 5. Story sections, text and image alternating sides. One column on phones.
@@ -187,10 +187,10 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 ### Content
 
 - One folder per Project holds typed metadata, English text, optional French text, and media. The folder's name is its address.
-- Metadata: Accent Colour, whether it is Featured, order, Role, Tools, Team, Year, optional Company or School, optional Links, hero media, Scene picture.
+- Metadata: Accent Colour, whether it is Featured, order, Role, Tools, Team, Year, optional Company or School, optional Links, and one picture (or video) heading its page, which its Scene is drawn from too.
 - Text is Markdown: a title, a summary, and Story sections as headings. The summary is required, and every other section may be omitted. An unknown heading, missing summary or invalid metadata fails the build and names the file.
 - Adding a Project requires no code change.
-- Experience, Education and Honors are typed content in both languages. Their entries do not link to Projects.
+- The About text is typed content in both languages.
 
 ### Facts for the first version
 
@@ -200,6 +200,7 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 | Textile Inspection | System design and lead | 3 | 2021–2022, Creditex (Francesca's correction, 2026-12-10; the CV says 2019–2020) | None |
 | Tokenscope | Frontend, backend, UI design | 5 (from the repository's team table; confirmed by Francesca 2026-12-10) | 2026–present, École 42 | The team's GitHub repository, `lynyam/tokenscope` |
 
+- (Withdrawn 2026-12-11 with the sections: the facts below stay in the CV.)
 - **Experience:** Management Solutions, UN World Food Programme, Andes Technology, Creditex (from the CV). Creditex is dated **2021–2022**, not the CV's 2019–2020, both on the site and in the CV files (Francesca's correction, 2026-12-10).
 - **Education:** École 42 (2024–now), Pontifical Catholic University of Peru (2017–2022), Newton College IB Diploma (2015–2016).
 - **Honors:** Harvard Model UN honourable mention (2013); "Selected for a half scholarship to United World College, India: one of 500 applicants chosen across Peru" (2015).
@@ -234,7 +235,7 @@ Prior art: none in the codebase yet. This suite sets the pattern.
 - A blog, a CMS, or a search.
 - Special behaviour for reduced-motion settings.
 - 3D CAD viewers.
-- Links between Experience or Education entries and Projects.
+- Experience, Education and Honors sections: Francesca's CV has them (2026-12-11).
 - A custom domain (the site only has to be ready for one).
 - Projects beyond the first three.
 - The "Modern Robot Learning" project on the CV, which is separate from Robot Playground.
@@ -246,7 +247,7 @@ Prior art: none in the codebase yet. This suite sets the pattern.
 Francesca will supply these in a later session. None of this blocks building. The first item blocks publishing.
 
 - English and French CV files **without the phone number** (the current one shows it).
-- A photo for About. Until then, a placeholder.
+- ~~A photo for About.~~ Supplied 2026-12-11.
 - Robot Playground: photos or videos of the arms, and its Build, Testing and Results once they exist. (Year, tools, links and the first Story sections came from its repository on 2026-12-10, ticket 05.)
 - Tokenscope: a review of the Story drafted from the team's repository (ticket 05).
 - Textile Inspection: the Problem, Constraints and Testing sections.

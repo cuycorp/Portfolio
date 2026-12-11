@@ -18,14 +18,12 @@ A folder holds:
   | `team` | How many people, counting Francesca |
   | `company` or `school` | Optional text, one or the other |
   | `links` | Optional: `[{ "label": "Code", "url": "https://…" }]` |
-  | `hero` | Optional: the big picture or video at the top: `{ "file": "photo.jpg", "alt": "what it shows" }` |
-  | `scene` | Optional: the picture its Scene is drawn from, a file name (a picture, not a video) |
+  | `hero` | Optional: the picture at the top of its page, which its Scene on the homepage is drawn from too: `{ "file": "photo.jpg", "alt": "what it shows" }`. A video works at the top of the page, but its Scene then shows the placeholder. |
   | `gallery` | Optional: pictures and videos shown after the Results, in order: `[{ "file": "clip.mp4", "alt": "what it shows" }]` |
 
   Until a Project has pictures, a placeholder stands in: its name in large letters over a
-  shape in its Accent Colour. Without a `hero`, the placeholder heads its page and its entry
-  in the index; without a `scene`, its Scene is drawn from the placeholder. A page with no
-  gallery items has no gallery.
+  shape in its Accent Colour. Without a `hero`, the placeholder heads its page and its Scene
+  is drawn from it. A page with no gallery items has no gallery.
 
   Any text can be the same in both languages (`"Python"`) or written per language
   (`{ "en": "Machine vision", "fr": "Vision industrielle" }`). The French may be left out.

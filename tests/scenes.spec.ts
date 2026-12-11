@@ -1,5 +1,5 @@
 // The homepage's Scenes: one per Featured Project, after the hero.
-import type { Page } from '@playwright/test'
+import type { Page, Request } from '@playwright/test'
 import { BASE_PATH } from '../site.config.ts'
 import { FIXTURE_SITE } from './fixture-site.ts'
 import { expect, test } from './fixtures'
@@ -163,6 +163,24 @@ for (const lang of ['en', 'fr'] as const) {
     await expect.poll(() => sceneShowing(page, SCENES[0][lang])).toBe(true)
   })
 }
+
+test('each Project\'s page opens on the picture its Scene is drawn from', async ({ page }) => {
+  // The pictures the Scenes ask for, by Project.
+  const drawn = new Map<string, string>()
+  const record = (r: Request) => {
+    const slug = SCENES.find((s) => r.url().includes(`/media/${s.slug}/`))?.slug
+    if (slug && r.resourceType() === 'image') drawn.set(slug, r.url())
+  }
+  page.on('request', record)
+  await page.goto('en/')
+  await expect.poll(() => drawn.size).toBe(SCENES.length)
+  page.off('request', record)
+  for (const scene of SCENES) {
+    await page.goto(`en/projects/${scene.slug}/`)
+    const top = page.locator('main').getByRole('img').first()
+    await expect.poll(() => top.evaluate((img: HTMLImageElement) => img.currentSrc)).toBe(drawn.get(scene.slug))
+  }
+})
 
 test('only Featured Projects become Scenes', async ({ page }) => {
   // Of the three fixture Projects, only the first is Featured.

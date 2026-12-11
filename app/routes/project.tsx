@@ -75,7 +75,7 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
 
   return (
     <main className="mx-auto max-w-6xl px-[4vw] pb-32" style={{ '--accent': p.accent } as React.CSSProperties}>
-      <Cover slug={p.slug} title={p.title} hero={p.hero} lazy={false} className="aspect-[4/3] w-full rounded-[2rem] md:aspect-[16/9]" />
+      <Cover slug={p.slug} title={p.title} hero={p.hero} lazy={false} frame="aspect-[4/3] w-full md:aspect-[16/9]" className="rounded-[2rem]" />
 
       <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t-2 border-(--accent) pt-6 md:grid-cols-3 lg:grid-cols-6">
         {facts.map(([label, values]) => (

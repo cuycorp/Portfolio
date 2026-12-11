@@ -14,7 +14,7 @@ import { marked, type Token, type Tokens } from 'marked'
 import { z } from 'zod'
 import { PROJECTS_DIR } from '../../site.config.ts'
 import { DEFAULT_LANG, LANGS, type Lang } from '../i18n.ts'
-import { IMAGE_EXTENSIONS, VIDEO_EXTENSIONS, fileNamed } from './paths.ts'
+import { IMAGE_EXTENSIONS, VIDEO_EXTENSIONS, fileNamed, isVideo } from './paths.ts'
 import { SECTION_HEADINGS, SECTION_KEYS, type SectionKey } from './sections.ts'
 
 export class ContentError extends Error {
@@ -32,9 +32,6 @@ const Localized = z.union([
 type Localized = z.infer<typeof Localized>
 
 const list = (extensions: readonly string[]) => extensions.map((e) => `.${e}`).join(', ')
-
-/** A picture in the folder. A Scene is drawn from one, so it can't be a video. */
-const ImageFile = z.string().regex(fileNamed(IMAGE_EXTENSIONS), `must be the name of an image in the folder (${list(IMAGE_EXTENSIONS)})`)
 
 /** A picture or a short video in the folder: videos play silently, in a loop. */
 const MediaFile = z
@@ -59,9 +56,10 @@ const METADATA = z
     company: Localized.optional(),
     school: Localized.optional(),
     links: z.array(z.strictObject({ label: Localized, url: z.url() })).optional(),
-    // Without a hero or a Scene picture, the Project is shown as a generated placeholder.
+    // The picture at the top of the Project's page, which its Scene is drawn from too, so a
+    // visitor opening a Scene finds the same picture (Francesca's decision, 2026-12-11).
+    // Without one, the Project is shown as a generated placeholder.
     hero: MediaEntry.optional(),
-    scene: ImageFile.optional(),
     gallery: z.array(MediaEntry).optional(),
   })
   .refine((m) => !(m.company && m.school), { message: 'give a company or a school, not both' })
@@ -130,7 +128,7 @@ function readMetadata(file: string): Metadata {
 /** The media files a Project uses, each once. */
 export function mediaFiles({ meta, stories }: Pick<Project, 'meta' | 'stories'>): string[] {
   const inText = Object.values(stories).flatMap((s) => s.sections.flatMap((sec) => sec.media.map((m) => m.file)))
-  const named = [meta.hero?.file, meta.scene, ...(meta.gallery ?? []).map((g) => g.file)].filter((f) => f !== undefined)
+  const named = [meta.hero?.file, ...(meta.gallery ?? []).map((g) => g.file)].filter((f) => f !== undefined)
   return [...new Set([...named, ...inText])]
 }
 
@@ -224,7 +222,8 @@ export function viewIn(project: Project, lang: Lang) {
     school: meta.school && inLang(meta.school, lang),
     links: (meta.links ?? []).map((l) => ({ label: inLang(l.label, lang), url: l.url })),
     hero: meta.hero && inLangMedia(meta.hero, lang),
-    scene: meta.scene,
+    // A Scene is drawn from a picture: a Project whose hero is a video gets the placeholder.
+    scene: meta.hero && !isVideo(meta.hero.file) ? meta.hero.file : undefined,
     gallery: (meta.gallery ?? []).map((g) => inLangMedia(g, lang)),
     textLang,
     ...story,

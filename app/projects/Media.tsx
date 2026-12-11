@@ -44,9 +44,15 @@ export function Placeholder({ title, className }: { title: string; className?: s
 }
 
 /**
- * A Project's main picture or video, or its placeholder until it has one. `className`
- * sizes it; a picture or video is also cropped to fill that size.
+ * A Project's main picture or video, or its placeholder until it has one. A picture or
+ * video keeps its own shape, whole, as its Scene shows it: centred, at most three quarters
+ * of the screen tall, and never enlarged past its own size, which would blur it.
+ * `frame` sizes the placeholder; `className` applies to either, e.g. to round its corners.
  */
-export function Cover({ slug, title, hero, className, lazy }: { slug: string; title: string; hero?: MediaItem; className: string; lazy?: boolean }) {
-  return hero ? <Media slug={slug} item={hero} lazy={lazy} className={`object-cover ${className}`} /> : <Placeholder title={title} className={className} />
+export function Cover({ slug, title, hero, frame, className, lazy }: { slug: string; title: string; hero?: MediaItem; frame: string; className: string; lazy?: boolean }) {
+  return hero ? (
+    <Media slug={slug} item={hero} lazy={lazy} className={`mx-auto block max-h-[75svh] w-auto max-w-full ${className}`} />
+  ) : (
+    <Placeholder title={title} className={`${frame} ${className}`} />
+  )
 }

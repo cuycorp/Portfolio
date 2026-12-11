@@ -38,3 +38,5 @@ Spec: "Background and contact" user stories, "Content", "Facts for the first ver
 - The UWC honor uses the ticket's wording and year (2015), not the CV's (2018). "Honorable mention" follows the site's American "Honors".
 - Skills are the CV's "Programming" list; its "Fields of Interest" are left out.
 - About keeps all four of Francesca's paragraphs, lightly edited; nothing of hers is dropped.
+
+**2026-12-11, Francesca's decision after seeing it.** Only About stays: her photo (`media/profile_picture.jpg`, copied without metadata), one paragraph condensed from her text, skills and languages. Experience, Education and Honors are removed, as her CV has them, and so is the header's Education link. The drafting notes above are kept for the record. Same day: each Project page now opens on the picture its Scene is drawn from (`hero` in project.json; the separate `scene` field is gone).
