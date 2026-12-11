@@ -54,8 +54,10 @@ test.describe('on a phone', () => {
     const cv = page.getByRole('link', { name: 'CV' })
     await expect(cv).toBeVisible()
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('banner').getByRole('link', { name: 'Projects' })).toBeFocused()
-    await page.keyboard.press('Tab')
+    for (const name of ['Projects', 'Education', 'About']) {
+      await expect(page.getByRole('banner').getByRole('link', { name })).toBeFocused()
+      await page.keyboard.press('Tab')
+    }
     await expect(cv).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(cv).toBeHidden()
@@ -83,7 +85,7 @@ test('a menu left open on a narrow window returns to the bar when the window wid
 test('on a wide screen every header link can be reached by keyboard', async ({ page }) => {
   await page.goto('en/')
   await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
-  for (const name of ['Francesca Camarena', 'Projects', 'CV', /Français/]) {
+  for (const name of ['Francesca Camarena', 'Projects', 'Education', 'About', 'CV', /Français/]) {
     await page.keyboard.press('Tab')
     await expect(page.getByRole('banner').getByRole('link', { name })).toBeFocused()
   }

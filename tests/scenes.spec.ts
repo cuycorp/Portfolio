@@ -16,7 +16,7 @@ const VIEW = { en: 'View project', fr: 'Voir le projet' } as const
 for (const lang of ['en', 'fr'] as const) {
   test(`the ${lang} Scenes follow the hero, one per Featured Project, in order`, async ({ page }) => {
     await page.goto(`${lang}/`)
-    const names = page.locator('main').getByRole('heading', { level: 2 })
+    const names = page.locator('#projects').getByRole('heading', { level: 2 })
     await expect(names).toHaveText(SCENES.map((s) => s[lang]))
     for (const scene of SCENES) {
       await expect(page.getByRole('link', { name: `${VIEW[lang]}: ${scene[lang]}` })).toHaveAttribute(
@@ -167,7 +167,7 @@ for (const lang of ['en', 'fr'] as const) {
 test('only Featured Projects become Scenes', async ({ page }) => {
   // Of the three fixture Projects, only the first is Featured.
   await page.goto(`${FIXTURE_SITE}en/`)
-  await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(['First Fixture'])
+  await expect(page.locator('#projects').getByRole('heading', { level: 2 })).toHaveText(['First Fixture'])
 })
 
 test('on a machine too slow for the morph, the dots spread wider', async ({ page }) => {
