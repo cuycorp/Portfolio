@@ -15,8 +15,8 @@ Needs from Francesca (spec, "Needed from Francesca"): the English and French CVs
 - [x] The LinkedIn link is added to Contact (2026-12-12, address from her new CV; the header has only About and Contact, by her decision).
 - [x] The main branch exists on GitHub (2026-12-12).
 - [x] Before the repository or the site becomes public, check git history for anything private: everything committed is published with it. The raw media folder must never have been committed.
-- [ ] GitHub Pages is enabled. A push to the main branch builds, tests, then publishes; any failure stops publication and the working site stays up.
-- [ ] Live check: every address opens directly at the sub-path, the "not found" page appears for a bad address, and a link pasted into LinkedIn or a chat shows that page's own title and summary.
+- [x] GitHub Pages is enabled. A push to the main branch builds, tests, then publishes; any failure stops publication and the working site stays up.
+- [x] Live check: every address opens directly at the sub-path, the "not found" page appears for a bad address, and a link pasted into LinkedIn or a chat shows that page's own title and summary.
 
 ## Comments
 
@@ -34,3 +34,5 @@ The "machine too slow" test failed about half the time, which would now block pu
 **2026-12-12, agent.** Francesca dropped the French version: no French text, no language switch, and no `/en/` in the addresses, so the homepage is the bare `/Portfolio/`. Nothing had been published, so no old address needs to keep working. About still lists French among the languages she speaks.
 
 Known and harmless, older than this ticket: a bad Project address (`/projects/nothing/`) shows the "not found" page but logs an error in the browser's console.
+
+**2026-12-12, agent. Live at https://cuycorp.github.io/Portfolio/**, at Francesca's request, with the repository public. The run that published it passed all its tests. Checked on the live site: every page opens directly by its address without errors or requests to other sites, a bad address shows the "not found" page, each page carries its own title and summary for link previews, and the CV is the current one. Not checked: how LinkedIn itself draws the preview. Her review of the text is still unticked: she asked to publish without saying she had finished it.
