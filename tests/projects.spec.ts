@@ -1,7 +1,5 @@
-import { SITE_ORIGIN, BASE_PATH } from '../site.config.ts'
+import { BASE_PATH, SITE_URL as SITE } from '../site.config.ts'
 import { expect, test } from './fixtures'
-
-const SITE = SITE_ORIGIN + BASE_PATH
 
 /** The Projects, in the spec's order, as each language names them. */
 const PROJECTS = [

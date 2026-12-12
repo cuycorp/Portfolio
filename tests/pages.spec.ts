@@ -1,9 +1,8 @@
-import { BASE_PATH, SITE_ORIGIN } from '../site.config.ts'
+import { BASE_PATH, SITE_URL as SITE } from '../site.config.ts'
 import { expect, test } from './fixtures'
 
 /** Matches the browser's address when it shows this path inside the site, e.g. at('en/'). */
 const at = (path: string) => new RegExp(`${(BASE_PATH + path).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
-const SITE = SITE_ORIGIN + BASE_PATH
 
 for (const lang of ['en', 'fr']) {
   test(`the ${lang} homepage opens directly by its address`, async ({ page }) => {

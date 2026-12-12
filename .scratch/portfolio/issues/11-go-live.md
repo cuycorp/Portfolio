@@ -24,9 +24,11 @@ Needs from Francesca (spec, "Needed from Francesca"): the English and French CVs
 
 1. Review every page's text in both languages.
 2. Create the GoatCounter account and put its code in `GOATCOUNTER` in `site.config.ts`. Counting is built and tested (`app/visits.ts`), and stays off while the code is empty. It calls GoatCounter's counting address directly, so no outside script or cookie is involved. Only the published address counts: never a local preview or a browser driven by a test.
-3. Make the repository public (GitHub Pages needs that on a free account), then choose "GitHub Actions" under Settings > Pages. Until then the workflow's `publish` job fails, which is harmless.
+3. Make the repository public (GitHub Pages needs that on a free account), then choose "GitHub Actions" under Settings > Pages. Until then the workflow's `publish` job fails, which is harmless. Then press "Run workflow" under Actions > Check and publish, or push.
 4. Then the live check.
 
 History check, all 471 file versions on every branch: no phone number, secret, or email but the public `cuycorp@gmail.com`; nothing from the raw media folder; no location data in pictures; no face but Francesca's; the internship report's author is named nowhere. Going public also publishes these tickets, the spec and the prototype branch. Commits after this one need the same care.
+
+Share `/Portfolio/en/` rather than the bare `/Portfolio/`: the bare address redirects, so GoatCounter probably cannot tell which site its visitors came from.
 
 The "machine too slow" test failed about half the time, which would now block publishing: it relied on the speed of the machine running it. It now takes a fixed 50 ms of every frame.

@@ -4,6 +4,9 @@
 export const SITE_ORIGIN = process.env.SITE_ORIGIN ?? 'https://cuycorp.github.io'
 export const BASE_PATH = process.env.BASE_PATH ?? '/Portfolio/'
 
+/** The site's full public address. */
+export const SITE_URL = SITE_ORIGIN + BASE_PATH
+
 /**
  * Francesca's code at GoatCounter, which counts visits without cookies: the "xyz" of
  * xyz.goatcounter.com. While it is empty, visits are not counted.

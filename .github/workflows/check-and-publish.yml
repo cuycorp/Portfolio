@@ -7,8 +7,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # the "Run workflow" button, to publish without a new push
 
-# One run at a time per branch, in order: an older push can never replace a newer one.
+# One run at a time per branch, so two pushes never publish over each other. While one runs,
+# only the newest push waits: it includes those before it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 
@@ -38,13 +40,13 @@ jobs:
             test-results/
           retention-days: 7
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         with:
           path: build/client
 
   publish:
     needs: test
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

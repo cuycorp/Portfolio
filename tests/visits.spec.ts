@@ -1,15 +1,13 @@
 import type { Page } from '@playwright/test'
-import { BASE_PATH, SITE_ORIGIN } from '../site.config.ts'
+import { SITE_ORIGIN, SITE_URL } from '../site.config.ts'
 import { FIXTURE_GOATCOUNTER, FIXTURE_SITE } from './fixture-site'
-import { expect, test } from './fixtures'
-
-const PUBLISHED = SITE_ORIGIN + BASE_PATH
+import { VISIT_COUNTER, expect, test } from './fixtures'
 
 /** Opens the fixture site at its public address, as a visitor has it once published. */
-async function publish(page: Page) {
+async function servePublicAddress(page: Page) {
   await page.route(`${SITE_ORIGIN}/**`, async (route) => {
     // Fetched apart from the page, which may move on (the bare address does) before the answer.
-    const file = await fetch(route.request().url().replace(PUBLISHED, FIXTURE_SITE))
+    const file = await fetch(route.request().url().replace(SITE_URL, FIXTURE_SITE))
     const contentType = file.headers.get('content-type') ?? undefined
     await route.fulfill({ status: file.status, contentType, body: Buffer.from(await file.arrayBuffer()) })
   })
@@ -19,10 +17,10 @@ async function publish(page: Page) {
 const asVisitor = (page: Page) =>
   page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }))
 
-/** The visits reported to GoatCounter from now on. None ever reaches it. */
+/** The visits reported to GoatCounter from now on. */
 async function visitsOf(page: Page) {
   const visits: { path: string | null; title: string | null }[] = []
-  await page.route('https://*.goatcounter.com/**', (route) => {
+  await page.route(VISIT_COUNTER, (route) => {
     const url = new URL(route.request().url())
     expect(url.origin + url.pathname).toBe(`https://${FIXTURE_GOATCOUNTER}.goatcounter.com/count`)
     visits.push({ path: url.searchParams.get('p'), title: url.searchParams.get('t') })
@@ -33,9 +31,9 @@ async function visitsOf(page: Page) {
 
 test('each page a visitor opens is counted once, without cookies', async ({ page, context }) => {
   const visits = await visitsOf(page)
-  await publish(page)
+  await servePublicAddress(page)
   await asVisitor(page)
-  await page.goto(`${PUBLISHED}en/`)
+  await page.goto(`${SITE_URL}en/`)
   await expect.poll(() => visits.map((v) => v.path)).toEqual(['/en/'])
   await page.getByRole('banner').getByRole('link', { name: 'About' }).click()
   await expect.poll(() => visits.map((v) => v.path)).toEqual(['/en/', '/en/about/'])
@@ -56,8 +54,8 @@ async function lookAround(page: Page, home: string) {
 
 test('a test run is never counted, even at the public address', async ({ page }) => {
   const visits = await visitsOf(page)
-  await publish(page)
-  await lookAround(page, `${PUBLISHED}en/`)
+  await servePublicAddress(page)
+  await lookAround(page, `${SITE_URL}en/`)
   expect(visits).toEqual([])
 })
 
@@ -70,9 +68,9 @@ test('a local preview is never counted', async ({ page }) => {
 
 test('the bare address counts as the homepage it leads to, not as a page of its own', async ({ page }) => {
   const visits = await visitsOf(page)
-  await publish(page)
+  await servePublicAddress(page)
   await asVisitor(page)
-  await page.goto(PUBLISHED)
-  await expect(page).toHaveURL(`${PUBLISHED}en/`)
+  await page.goto(SITE_URL)
+  await expect(page).toHaveURL(`${SITE_URL}en/`)
   await expect.poll(() => visits.map((v) => v.path)).toEqual(['/en/'])
 })

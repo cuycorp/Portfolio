@@ -3,13 +3,24 @@ import { expect, test as base } from '@playwright/test'
 /** The form service behind the Contact page. */
 export const FORM_SERVICE = 'https://formspree.io/**'
 
+/** The service that counts visits. */
+export const VISIT_COUNTER = 'https://*.goatcounter.com/**'
+
 // Every test fails if the page logs an error or throws, so a broken page can't pass quietly.
-export const test = base.extend<{ quietConsole: void; noRealMessages: void }>({
+export const test = base.extend<{ quietConsole: void; noRealMessages: void; noRealVisits: void }>({
   // No test ever sends Francesca a real message: a test of the form fakes the service's
   // answer with a route of its own, which comes before this one.
   noRealMessages: [
     async ({ page }, use) => {
       await page.route(FORM_SERVICE, (route) => route.abort())
+      await use()
+    },
+    { auto: true },
+  ],
+  // Nor does any test add to a visitor count: a test of the counter answers for it the same way.
+  noRealVisits: [
+    async ({ page }, use) => {
+      await page.route(VISIT_COUNTER, (route) => route.abort())
       await use()
     },
     { auto: true },
