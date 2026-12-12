@@ -19,7 +19,7 @@ const LABELS = {
 /**
  * One Scene per Featured Project, each filling the screen: its picture on one side, and
  * its name, summary and "View project" link on the other. The picture starts on the
- * right and swaps sides each Scene. The navigation's "Projects" leads here.
+ * right and swaps sides each Scene.
  *
  * Clicking anywhere on a Scene opens a Project through a real link, so modified clicks
  * open a new tab and a right click offers "Open link in new tab". The keyboard and screen

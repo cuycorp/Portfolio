@@ -1,81 +1,130 @@
-import { expect, test } from './fixtures'
+import type { Page } from '@playwright/test'
+import { FORM_SERVICE, expect, test } from './fixtures'
 
-// The homepage ends with a way to get in touch (ticket 10). Until the form lands
-// (ticket 01), the email link is the way to write.
 const LABELS = {
-  en: { contact: 'Contact', about: 'About', email: 'Send an email' },
-  fr: { contact: 'Contact', about: 'À propos', email: 'Envoyer un e-mail' },
+  en: { name: 'Your name', email: 'Your email', message: 'Your message', send: 'Send', sent: /on its way/, failed: /could not be sent/, instead: 'send me an email', cv: 'CV' },
+  fr: { name: 'Votre nom', email: 'Votre e-mail', message: 'Votre message', send: 'Envoyer', sent: /est en route/, failed: /n’a pas pu être envoyé/, instead: 'écrivez-moi par e-mail', cv: 'CV (en anglais)' },
 } as const
+
+const WRITTEN = { name: 'Ada', email: 'ada@example.com', message: 'Hello from a test' }
 
 for (const lang of ['en', 'fr'] as const) {
   const t = LABELS[lang]
 
-  test.describe(`the ${lang} homepage without JavaScript`, () => {
+  const form = (page: Page) => ({
+    name: page.getByLabel(t.name),
+    email: page.getByLabel(t.email),
+    message: page.getByLabel(t.message),
+    send: page.getByRole('main').getByRole('button'),
+    status: page.getByRole('status'),
+  })
+  const write = async (page: Page) => {
+    await form(page).name.fill(WRITTEN.name)
+    await form(page).email.fill(WRITTEN.email)
+    await form(page).message.fill(WRITTEN.message)
+  }
+
+  test.describe(`the ${lang} Contact page`, () => {
+    test('opens from the header of a Project’s page', async ({ page }) => {
+      await page.goto(`${lang}/projects/textile-inspection/`)
+      await page.getByRole('banner').getByRole('link', { name: 'Contact', exact: true }).click()
+      await expect(page).toHaveURL(new RegExp(`/${lang}/contact/$`))
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Contact')
+    })
+
+    test('sends the message, says so, and empties the form', async ({ page }) => {
+      let sent = ''
+      let answer = () => {}
+      const answered = new Promise<void>((resolve) => (answer = resolve))
+      await page.route(FORM_SERVICE, async (route) => {
+        expect(route.request().method()).toBe('POST')
+        expect(route.request().headers().accept).toBe('application/json')
+        sent = route.request().postData()!
+        await answered
+        await route.fulfill({ json: { ok: true } })
+      })
+      await page.goto(`${lang}/contact/`)
+      await write(page)
+      await form(page).send.click()
+      await expect(form(page).send).toHaveAttribute('aria-disabled', 'true') // sending
+      answer()
+      await expect(form(page).status).toHaveText(t.sent)
+      for (const text of Object.values(WRITTEN)) expect(sent).toContain(text)
+      await expect(form(page).message).toHaveValue('')
+      await expect(form(page).send).toHaveText(t.send)
+    })
+
+    for (const [trouble, fail] of [
+      ['the service refuses it', (page: Page) => page.route(FORM_SERVICE, (r) => r.fulfill({ status: 500, json: { errors: [] } }))],
+      ['there is no connection', (page: Page) => page.route(FORM_SERVICE, (r) => r.abort())],
+    ] as const) {
+      test(`keeps the message and offers an email link when ${trouble}`, async ({ page }) => {
+        await fail(page)
+        await page.goto(`${lang}/contact/`)
+        await write(page)
+        await form(page).send.click()
+        await expect(form(page).status).toHaveText(t.failed)
+        await expect(form(page).status.getByRole('link', { name: t.instead })).toHaveAttribute('href', 'mailto:cuycorp@gmail.com')
+        await expect(form(page).name).toHaveValue(WRITTEN.name)
+        await expect(form(page).message).toHaveValue(WRITTEN.message)
+      })
+    }
+
+    test('sends nothing while a field is empty or the email is not one', async ({ page }) => {
+      let requests = 0
+      await page.route(FORM_SERVICE, (route) => (requests++, route.fulfill({ json: { ok: true } })))
+      await page.goto(`${lang}/contact/`)
+      for (const [field, bad] of [['name', ''], ['email', ''], ['email', 'ada'], ['message', '']] as const) {
+        await write(page)
+        await form(page)[field].fill(bad)
+        await form(page).send.click()
+        await expect(form(page)[field]).toBeFocused() // the browser points at what is missing
+      }
+      expect(requests).toBe(0)
+    })
+  })
+
+  test.describe(`the ${lang} Contact page without JavaScript`, () => {
     test.use({ javaScriptEnabled: false })
 
-    test('ends with Contact, after About', async ({ page }) => {
-      await page.goto(`${lang}/`)
-      const headings = page.locator('main').getByRole('heading', { level: 2 })
-      await expect(headings.last()).toHaveText(t.contact)
-      await expect(headings.nth(-2)).toHaveText(t.about)
-    })
-
-    test('links to the CV in the page’s language, and to GitHub; not yet to LinkedIn', async ({ page, request }) => {
-      await page.goto(`${lang}/`)
-      const contact = page.getByRole('region', { name: t.contact, exact: true })
-      const cv = contact.getByRole('link', { name: 'CV', exact: true })
-      await expect(cv).toHaveAttribute('href', new RegExp(`/cv/francesca-camarena-cv-${lang}\\.pdf$`))
-      expect((await request.get(new URL((await cv.getAttribute('href'))!, page.url()).href)).ok()).toBe(true)
-      await expect(contact.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/cuycorp')
-      await expect(contact.getByRole('link', { name: /LinkedIn/ })).toHaveCount(0)
-    })
-
-    test('ends with her name, the year and city, and an email link; no phone number', async ({ page }) => {
-      await page.goto(`${lang}/`)
-      const contact = page.getByRole('region', { name: t.contact, exact: true })
-      await expect(contact).toContainText(`Francesca Camarena © ${new Date().getFullYear()}`)
-      await expect(contact).toContainText('Paris, France')
-      await expect(contact.getByRole('link', { name: t.email })).toHaveAttribute('href', 'mailto:cuycorp@gmail.com')
-      await expect(page.locator('a[href^="tel:"]')).toHaveCount(0)
+    test('links to the CV, LinkedIn and GitHub; its form still has somewhere to go', async ({ page, request }) => {
+      expect((await page.goto(`${lang}/contact/`))!.status()).toBe(200)
+      const main = page.getByRole('main')
+      const cv = main.getByRole('link', { name: t.cv, exact: true })
+      await expect(cv).toHaveAttribute('hreflang', 'en')
+      const file = await request.get(new URL((await cv.getAttribute('href'))!, page.url()).href)
+      expect(file.status()).toBe(200)
+      expect(file.headers()['content-type']).toBe('application/pdf')
+      expect((await file.body()).length).toBeGreaterThan(50_000) // the real CV, not a placeholder
+      await expect(main.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', 'https://www.linkedin.com/in/francesca-camarena-a26100199/')
+      await expect(main.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/cuycorp')
+      await expect(main.locator('form')).toHaveAttribute('action', 'https://formspree.io/f/mjyryqkq')
+      await expect(main.locator('form')).toHaveAttribute('method', 'post')
+      await expect(page.locator('input[name="_gotcha"]')).toBeHidden()
     })
   })
 }
 
-test('the homepage ends with "Francesca Camarena" in dots, across the full width', async ({ page }) => {
-  await page.goto('en/')
-  const contact = page.getByRole('region', { name: 'Contact', exact: true })
-  const dots = contact.locator('canvas')
-  await dots.scrollIntoViewIfNeeded()
-  const [box, section] = [await dots.boundingBox(), await contact.boundingBox()]
-  // Across the section, less its margins (3vw a side, from 760px up).
-  expect(box!.width).toBeGreaterThan(section!.width * 0.9)
-  // Dots drawn at both ends: the name fills the width, not just a corner of it.
-  const inked = () =>
-    dots.evaluate((canvas: HTMLCanvasElement) => {
-      const { data, width, height } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
-      const inkedColumn = (x: number) => Array.from({ length: height }, (_, y) => data[(y * width + x) * 4 + 3]).some((a) => a > 0)
-      const columns = Array.from({ length: width }, (_, x) => x).filter(inkedColumn)
-      return columns.length ? (columns.at(-1)! - columns[0]) / width : 0
-    })
-  await expect.poll(inked).toBeGreaterThan(0.9)
-})
-
-test('the year moves on with the calendar, without waiting for the site to be rebuilt', async ({ page }) => {
-  const later = new Date().getFullYear() + 3
-  await page.clock.setFixedTime(new Date(`${later}-01-01T12:00:00`))
-  await page.goto('en/')
-  const contact = page.getByRole('region', { name: 'Contact', exact: true })
-  await expect(contact).toContainText(`Francesca Camarena © ${later}`)
-})
-
 test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } })
+  test.use({ viewport: { width: 375, height: 740 } })
 
-  test('Contact’s heading and introduction come before its links', async ({ page }) => {
-    await page.goto('en/')
-    const contact = page.getByRole('region', { name: 'Contact', exact: true })
-    const heading = await contact.getByRole('heading', { name: 'Contact' }).boundingBox()
-    const cv = await contact.getByRole('link', { name: 'CV', exact: true }).boundingBox()
-    expect(cv!.y).toBeGreaterThan(heading!.y)
+  test('the introduction comes first, then the links, then the form', async ({ page }) => {
+    await page.goto('en/contact/')
+    const tops = []
+    for (const item of [page.getByRole('heading', { level: 1 }), page.getByRole('link', { name: 'LinkedIn' }), page.getByLabel('Your name')]) {
+      tops.push((await item.boundingBox())!.y)
+    }
+    expect(tops).toEqual([...tops].sort((a, b) => a - b))
   })
+
+  for (const address of ['en/contact/', 'fr/contact/', 'en/about/', 'fr/about/']) {
+    test(`${address} never scrolls sideways`, async ({ page }) => {
+      await page.goto(address)
+      const { scroll, client } = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }))
+      expect(scroll).toBeLessThanOrEqual(client)
+    })
+  }
 })

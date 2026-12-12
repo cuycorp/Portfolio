@@ -154,15 +154,33 @@ for (const [k, scene] of SCENES.entries()) {
   })
 }
 
-for (const lang of ['en', 'fr'] as const) {
-  test(`the ${lang} navigation's "Projects" leads to the first Scene, from a Project's page too`, async ({ page }) => {
-    const projects = { en: 'Projects', fr: 'Projets' }[lang]
-    await page.goto(`${lang}/projects/${SCENES[2].slug}/`)
-    await page.getByRole('banner').getByRole('link', { name: projects }).click()
-    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}${lang}/#projects$`))
-    await expect.poll(() => sceneShowing(page, SCENES[0][lang])).toBe(true)
-  })
-}
+test('a jump away from the Scenes, to the top or the end of the page, leaves no dots behind', async ({ page }) => {
+  await page.goto('en/')
+  // How many pixels right of centre are in colour: dots, in any Scene's Accent Colour. The text is not.
+  const coloured = async () => {
+    const png = await page.screenshot({ clip: { x: 640, y: 200, width: 640, height: 200 } })
+    return page.evaluate(async (src) => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      const ctx = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d')!
+      ctx.drawImage(img, 0, 0)
+      const { data } = ctx.getImageData(0, 0, img.width, img.height)
+      let count = 0
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b] = data.subarray(i, i + 3)
+        if (Math.max(r, g, b) - Math.min(r, g, b) > 60) count++
+      }
+      return count
+    }, `data:image/png;base64,${png.toString('base64')}`)
+  }
+  for (const key of ['Home', 'End']) {
+    await sceneOf(page, SCENES[0].en).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect.poll(coloured).toBeGreaterThan(1000)
+    await page.keyboard.press(key)
+    await expect.poll(coloured).toBe(0)
+  }
+})
 
 test('each Project\'s page opens on the picture its Scene is drawn from', async ({ page }) => {
   // The pictures the Scenes ask for, by Project.

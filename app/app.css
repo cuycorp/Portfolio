@@ -9,7 +9,8 @@
   --color-page: #050607;
   --color-ink: #f3f4f2; /* main lettering */
   --color-muted: #a9aeb4; /* secondary text */
-  --color-surface: #111316; /* a panel raised from the page, like a placeholder picture */
+  --color-surface: #111316; /* a panel raised from the page: a placeholder picture, a form field */
+  --color-signal: #ff6a2b; /* the one thing to press, and the name in dots that ends a page */
 
   /* The hero's next word rolls up into place. */
   --animate-roll: roll 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
@@ -25,7 +26,10 @@
   :root {
     color-scheme: dark; /* scrollbars and form fields match */
     /* The header's height: the hero fills the rest of the first screen. */
-    --header-height: 4.25rem;
+    --header-height: 8rem; /* phones: the name, then two lines below it */
+    @variant md {
+      --header-height: 6.5rem;
+    }
   }
   body {
     background: var(--color-page);

@@ -4,20 +4,35 @@ import { expect, test } from './fixtures'
 const PHONE = { width: 375, height: 740 }
 
 for (const [lang, address] of [['en', 'en/'], ['fr', 'fr/'], ['en', 'no-such-page']] as const) {
-  test(`the header on ${address} leads home and to the ${lang} CV`, async ({ page, request }) => {
+  test(`the header on ${address} offers About and Contact only, and its name leads home`, async ({ page }) => {
     await page.goto(address)
     const header = page.getByRole('banner')
-    const cv = header.getByRole('link', { name: 'CV' })
-    const href = await cv.getAttribute('href')
-    expect(href).toMatch(new RegExp(`-${lang}\\.pdf$`))
-    const file = await request.get(href!)
-    expect(file.status()).toBe(200)
-    expect(file.headers()['content-type']).toBe('application/pdf')
+    const about = { en: 'About', fr: 'À propos' }[lang]
+    const nav = header.getByRole('navigation').getByRole('link')
+    await expect(nav).toHaveCount(2)
+    await expect(nav.nth(0)).toHaveAccessibleName(about)
+    await expect(nav.nth(1)).toHaveAccessibleName('Contact')
 
     await header.getByRole('link', { name: 'Francesca Camarena' }).click()
     await expect(page).toHaveURL(new RegExp(`${BASE_PATH}${lang}/$`))
   })
 }
+
+test.describe('for a visitor in New York', () => {
+  test.use({ timezoneId: 'America/New_York' })
+
+  for (const [lang, before, after] of [['en', /^3:01\sPM$/, /^3:02\sPM$/], ['fr', /^15:01$/, /^15:02$/]] as const) {
+    test(`the ${lang} header tells the time in Paris, and keeps up with it`, async ({ page }) => {
+      await page.clock.install({ time: new Date('2026-12-12T14:01:00Z') })
+      await page.goto(`${lang}/`)
+      const header = page.getByRole('banner')
+      await expect(header.getByText('Paris')).toBeVisible()
+      await expect(header.getByRole('time')).toHaveText(before)
+      await page.clock.runFor(60_000)
+      await expect(header.getByRole('time')).toHaveText(after)
+    })
+  }
+})
 
 test.describe('on a phone', () => {
   test.use({ viewport: PHONE, hasTouch: true })
@@ -33,59 +48,24 @@ test.describe('on a phone', () => {
     })
   }
 
-  test('the navigation folds behind a Menu button that opens and closes by touch', async ({ page }) => {
-    await page.goto('en/')
-    const cv = page.getByRole('banner').getByRole('link', { name: 'CV' })
-    await expect(cv).toBeHidden()
-    await page.getByRole('button', { name: 'Menu' }).tap()
-    await expect(cv).toBeVisible()
-    await expect(page.getByRole('link', { name: /Français/ })).toBeVisible()
-    await page.getByRole('heading', { level: 1 }).tap() // anywhere outside the menu
-    await expect(cv).toBeHidden()
-  })
-
-  test('the menu opens and closes by keyboard', async ({ page }) => {
-    await page.goto('en/')
-    const menu = page.getByRole('button', { name: 'Menu' })
-    await page.keyboard.press('Tab') // the name
-    await page.keyboard.press('Tab')
-    await expect(menu).toBeFocused()
-    await page.keyboard.press('Enter')
-    const cv = page.getByRole('banner').getByRole('link', { name: 'CV' })
-    await expect(cv).toBeVisible()
-    await page.keyboard.press('Tab')
-    for (const name of ['Projects', 'About']) {
-      await expect(page.getByRole('banner').getByRole('link', { name })).toBeFocused()
-      await page.keyboard.press('Tab')
-    }
-    await expect(cv).toBeFocused()
-    await page.keyboard.press('Escape')
-    await expect(cv).toBeHidden()
-  })
-
-  test('the menu folds away after switching language', async ({ page }) => {
-    await page.goto('en/')
-    await page.getByRole('button', { name: 'Menu' }).tap()
-    await page.getByRole('link', { name: /Français/ }).tap()
-    await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
-    await expect(page.getByRole('banner').getByRole('link', { name: 'CV' })).toBeHidden()
-  })
+  for (const lang of ['en', 'fr'] as const) {
+    test(`the whole ${lang} header shows, without a menu to open`, async ({ page }) => {
+      await page.goto(`${lang}/`)
+      const header = page.getByRole('banner')
+      await expect(header.getByRole('button')).toHaveCount(0)
+      const { y, height } = (await header.boundingBox())!
+      for (const item of [...(await header.getByRole('link').all()), header.getByRole('time')]) {
+        const box = (await item.boundingBox())!
+        expect(box.y).toBeGreaterThanOrEqual(y)
+        expect(box.y + box.height).toBeLessThanOrEqual(y + height)
+      }
+    })
+  }
 })
 
-test('a menu left open on a narrow window returns to the bar when the window widens', async ({ page }) => {
-  await page.setViewportSize(PHONE)
+test('every header link can be reached by keyboard', async ({ page }) => {
   await page.goto('en/')
-  await page.getByRole('button', { name: 'Menu' }).click()
-  await page.setViewportSize({ width: 1280, height: 720 })
-  const header = (await page.getByRole('banner').boundingBox())!
-  const cv = (await page.getByRole('banner').getByRole('link', { name: 'CV' }).boundingBox())!
-  expect(cv.y + cv.height).toBeLessThanOrEqual(header.y + header.height)
-})
-
-test('on a wide screen every header link can be reached by keyboard', async ({ page }) => {
-  await page.goto('en/')
-  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
-  for (const name of ['Francesca Camarena', 'Projects', 'About', 'CV', /Français/]) {
+  for (const name of ['Francesca Camarena', 'About', 'Contact', /Français/]) {
     await page.keyboard.press('Tab')
     await expect(page.getByRole('banner').getByRole('link', { name })).toBeFocused()
   }

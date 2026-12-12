@@ -58,12 +58,12 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Background and contact
 
-30. As a recruiter, I want an About section with a photo, one paragraph, skills and languages, so that I get a sense of the person.
+30. As a recruiter, I want an About page with a photo, one paragraph, skills and languages, so that I get a sense of the person.
 31. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
 32. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
 33. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
-34. As a recruiter, I want to open the CV in the language I am reading, so that I can file it or forward it.
-35. As a recruiter, I want to send a message from a form at the end of the homepage, so that I can get in touch without leaving the site.
+34. As a recruiter, I want to open the CV, so that I can file it or forward it. (Changed 2026-12-12: Francesca has one CV, in English. The French page links to it as "CV (en anglais)".)
+35. As a recruiter, I want to send a message from a form on the Contact page, so that I can get in touch without leaving the site.
 36. As a recruiter, I want a clear confirmation once my message is sent, so that I know it arrived.
 37. As a recruiter whose message fails to send, I want to keep what I wrote and be offered an email link, so that I do not lose it.
 38. As a recruiter, I want links to the CV, LinkedIn, GitHub and email, and the city, beside the form, so that I can choose how to get in touch.
@@ -82,8 +82,8 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Navigation and devices
 
-48. As a visitor, I want a navigation bar with Projects, About, CV, LinkedIn and language, so that I can reach anything directly.
-49. As a phone visitor, I want the navigation to collapse into a menu button, so that it fits my screen.
+48. As a visitor, I want a header with About, Contact, the time in Paris and the language, so that I can reach her quickly. (Changed 2026-12-12 by Francesca, after nathalytorpoco.com: Projects and CV left the header.)
+49. As a phone visitor, I want the whole header to fit my screen, so that nothing hides behind a menu. (Changed 2026-12-12: with two links left, the menu button is gone.)
 50. As a phone visitor, I want still halftone pictures instead of morphing dots, so that the page is smooth and saves battery.
 51. As a keyboard user, I want to see what is focused and reach everything, so that I can use the site without a mouse.
 52. As a visitor with a slow computer, I want the Scenes to stay smooth, so that the site does not feel broken.
@@ -124,7 +124,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Homepage
 
-Order: hero, Scenes, About, Contact. Navigation: name, Projects (to the Scenes), About, CV, LinkedIn (once Francesca supplies it, ticket 11), EN/FR. (Francesca's decision, 2026-12-11: Experience and Education, built in ticket 09, were dropped, as her CV has them; About is her photo, one paragraph condensed from her own text, skills and languages.)
+Order: hero, Scenes, footer. About and Contact are pages of their own (`/en/about/`, `/en/contact/`), after nathalytorpoco.com (Francesca's decision, 2026-12-12). Header, after nathalytorpoco.com (Francesca's decision, 2026-12-12): name, About above Contact, Paris above the time there, EN/FR. The CV and LinkedIn are linked from Contact only. (Francesca's decision, 2026-12-11: Experience and Education, built in ticket 09, were dropped, as her CV has them; About is her photo, one paragraph condensed from her own text, skills and languages.)
 
 ### Hero (settled by the prototype: variant A, "Toolpath")
 
@@ -160,12 +160,13 @@ Order: hero, Scenes, About, Contact. Navigation: name, Projects (to the Scenes),
 - **Speed:** these settings make about 16,000 dots. Drawing each colour as one huge path ran at 4 fps; drawing circles in groups of 64 ran at 31 to 52 fps in a headless browser. On a 2.2× laptop screen with built-in graphics, the curves fell to 2 fps: the graphics card, not the dots' movement, was the limit, hence WebGL. Aim for 60 fps on a typical laptop and never below 30. If a machine cannot keep up, use fewer dots. Stop drawing when the Scenes or the tab are out of view.
 - **Clicking:** one link covers the screen and always targets the Project whose dots are showing. One link per section was rejected, because a section's position and the visible picture disagree mid-scroll. The hero and later sections are not covered. Each Scene also has a visible "View project" link, which is the accessible one.
 
-### Contact (prototyped, after nathalytorpoco.com/contact)
+### Contact page (after nathalytorpoco.com/contact)
 
-- The last section of the homepage. Links on the left (CV, LinkedIn, GitHub); heading, a short introduction and the form on the right (name, email, message, all required). Below: name with year and city, an email link, and "Francesca Camarena" in halftone dots across the full width. On phones the form comes first.
-- The email link writes to cuycorp@gmail.com (Francesca's choice, 2026-12-11). The name's dots are in Robot Playground's Accent Colour, as in the prototype.
-- The last Scene's dots are gone by the time Contact reaches mid-screen, so they never sit behind the form.
-- GitHub Pages cannot receive a form, so how it sends messages is decided in its own ticket (`issues/01`). The form replaces the earlier decision to have none. The next point assumes a hosted form service.
+- Links on the left (CV, LinkedIn, GitHub), beside the form; heading, a short introduction and the form on the right (name, email, message, all required). On phones: heading, introduction, links in a row, form.
+- The homepage, About and Contact share a footer: name with year and city, "Send an email" (to the Contact page, Francesca's decision, 2026-12-12), and "Francesca Camarena" in halftone dots across the full width.
+- The email link offered when the form fails writes to cuycorp@gmail.com (Francesca's choice, 2026-12-11). The name's dots are in Robot Playground's Accent Colour, as in the prototype.
+- The last Scene's dots are gone by the time the page ends, so they never sit behind the footer.
+- GitHub Pages cannot receive a form, so it posts to Francesca's form on Formspree, https://formspree.io/f/mjyryqkq (Francesca's decision, 2026-12-12; `issues/01`), which emails her each message. Without JavaScript the browser posts it directly.
 - The form shows sending, sent and failed states. A failure keeps the visitor's text and offers the email link. A hidden decoy field filters out spam bots.
 
 ### Phones and motion
@@ -198,11 +199,11 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 | Project | Role | Team | Year | Links |
 |---|---|---|---|---|
 | Robot Playground | Solo | 1 | 2026–present (from its repository, 2026-12-10) | Its GitHub repository, `cuycorp/RobotPlayground` |
-| Textile Inspection | System design and lead | 3 | 2021–2022, Creditex (Francesca's correction, 2026-12-10; the CV says 2019–2020) | None |
+| Textile Inspection | System design and lead | 3 | 2021–2022, Creditex (Francesca's correction, 2026-12-10; her CV of 2026-12-12 agrees) | None |
 | Tokenscope | Frontend, backend, UI design | 5 (from the repository's team table; confirmed by Francesca 2026-12-10) | 2026–present, École 42 | The team's GitHub repository, `lynyam/tokenscope` |
 
 - (Withdrawn 2026-12-11 with the sections: the facts below stay in the CV.)
-- **Experience:** Management Solutions, UN World Food Programme, Andes Technology, Creditex (from the CV). Creditex is dated **2021–2022**, not the CV's 2019–2020, both on the site and in the CV files (Francesca's correction, 2026-12-10).
+- **Experience:** Management Solutions, UN World Food Programme, Andes Technology, Creditex (from the CV). Creditex is dated **2021–2022**, both on the site and in the CV files (Francesca's correction, 2026-12-10).
 - **Education:** École 42 (2024–now), Pontifical Catholic University of Peru (2017–2022), Newton College IB Diploma (2015–2016).
 - **Honors:** Harvard Model UN honourable mention (2013); "Selected for a half scholarship to United World College, India: one of 500 applicants chosen across Peru" (2015).
 - The agent drafts all text in both languages from the CV, the interview and the prototype's draft Stories. It must not invent facts: a section without facts is omitted. Francesca reviews the text before it goes live.
@@ -220,10 +221,10 @@ What to cover:
 - **Hero:** shows the name; the word changes; the name does not move.
 - **Language:** switching keeps the same page; missing French falls back to English.
 - **Look:** Night on both a light and a dark system.
-- **Phones:** Scenes are still; no sideways scrolling; the menu opens.
+- **Phones:** Scenes are still; no sideways scrolling; the whole header shows.
 - **Contact:** required fields are enforced; success and failure are both shown, and a failure keeps the text. The form service is always faked, so tests never send real messages.
 - **Project pages:** sections in order, empty ones absent, previous and next wrap around.
-- **CV:** the link matches the page language.
+- **CV:** the link opens the real file, marked as English in both languages.
 - **Content errors:** building with a deliberately broken Project fails and names the file. This uses the same seam, since the build is its first half.
 - **Adding a Project:** building with an extra Project folder gives it its own page in both languages.
 
@@ -247,12 +248,12 @@ Prior art: none in the codebase yet. This suite sets the pattern.
 
 Francesca will supply these in a later session. None of this blocks building. The first item blocks publishing.
 
-- English and French CV files **without the phone number** (the current one shows it).
+- (Supplied 2026-12-12: one CV, in English, without the phone number. There is no French one.)
 - ~~A photo for About.~~ Supplied 2026-12-11.
 - Robot Playground: photos or videos of the arms, and its Build, Testing and Results once they exist. (Year, tools, links and the first Story sections came from its repository on 2026-12-10, ticket 05.)
 - Tokenscope: a review of the Story drafted from the team's repository (ticket 05).
 - Textile Inspection: the Problem, Constraints and Testing sections.
-- LinkedIn address, a GoatCounter account, and an answer to `issues/01` (how the contact form sends messages).
+- A GoatCounter account. (LinkedIn address and Formspree form: supplied 2026-12-12.)
 
 ### Privacy
 

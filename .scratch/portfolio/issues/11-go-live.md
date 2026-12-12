@@ -8,10 +8,11 @@
 
 Needs from Francesca (spec, "Needed from Francesca"): the English and French CVs without the phone number, a review of all text in both languages, a GoatCounter account, the LinkedIn address, and access to the repository's settings.
 
-- [ ] The real English and French CVs replace the placeholders. A test checks that no CV file contains a phone number. Before they go in, check they date Creditex 2021–2022 (Francesca’s correction, 2026-12-10; her current CV says 2019–2020).
+- [x] The real CV replaces the placeholders (2026-12-12: one, in English; Creditex dated December 2021 – November 2022; no phone number found in its text or links).
+- [ ] A test checks that no CV file contains a phone number.
 - [ ] Francesca has reviewed every page's text in both languages.
 - [ ] GoatCounter counts visits without cookies. Test runs are never counted.
-- [ ] The LinkedIn link is added to the header and the Contact section.
+- [x] The LinkedIn link is added to Contact (2026-12-12, address from her new CV; the header has only About and Contact, by her decision).
 - [ ] The main branch exists on GitHub (locally its upstream is currently reported as gone).
 - [ ] Before the repository or the site becomes public, check git history for anything private: everything committed is published with it. The raw media folder must never have been committed.
 - [ ] GitHub Pages is enabled. A push to the main branch builds, tests, then publishes; any failure stops publication and the working site stays up.

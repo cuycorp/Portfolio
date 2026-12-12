@@ -40,23 +40,22 @@ test('switching language keeps the same page', async ({ page }) => {
 })
 
 for (const [lang, other] of [['en', 'fr'], ['fr', 'en']] as const) {
-  test.describe(`the ${lang} homepage without JavaScript`, () => {
+  for (const page of ['', 'about/', 'contact/']) test.describe(`${lang}/${page} without JavaScript`, () => {
     test.use({ javaScriptEnabled: false })
 
-    test('has its own title, description, link preview and other-language pointer', async ({ page }) => {
-      await page.goto(`${lang}/`)
-      const head = page.locator('head')
-      await expect(page).toHaveTitle(/Francesca Camarena/)
+    test('has its own title, description, link preview and other-language pointer', async ({ page: tab }) => {
+      await tab.goto(`${lang}/${page}`)
+      const head = tab.locator('head')
+      await expect(tab).toHaveTitle(/Francesca Camarena/)
       const description = await head.locator('meta[name="description"]').getAttribute('content')
       expect(description?.length).toBeGreaterThan(20)
       await expect(head.locator('meta[property="og:title"]')).toHaveAttribute('content', /Francesca Camarena/)
       await expect(head.locator('meta[property="og:description"]')).toHaveAttribute('content', description!)
-      await expect(head.locator('meta[property="og:url"]')).toHaveAttribute('content', `${SITE}${lang}/`)
-      await expect(head.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}${lang}/`)
-      await expect(head.locator(`link[rel="alternate"][hreflang="${lang}"]`)).toHaveAttribute('href', `${SITE}${lang}/`)
-      await expect(head.locator(`link[rel="alternate"][hreflang="${other}"]`)).toHaveAttribute('href', `${SITE}${other}/`)
-      await expect(head.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', `${SITE}en/`)
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('Francesca Camarena')
+      await expect(head.locator('meta[property="og:url"]')).toHaveAttribute('content', `${SITE}${lang}/${page}`)
+      await expect(head.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}${lang}/${page}`)
+      await expect(head.locator(`link[rel="alternate"][hreflang="${lang}"]`)).toHaveAttribute('href', `${SITE}${lang}/${page}`)
+      await expect(head.locator(`link[rel="alternate"][hreflang="${other}"]`)).toHaveAttribute('href', `${SITE}${other}/${page}`)
+      await expect(head.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', `${SITE}en/${page}`)
     })
   })
 }

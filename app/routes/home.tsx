@@ -1,5 +1,4 @@
-import { About } from '../components/About'
-import { Contact } from '../components/Contact'
+import { Footer } from '../components/Footer'
 import { Hero } from '../components/Hero'
 import { Scenes } from '../components/Scenes'
 import { HOME_META } from '../content/home'
@@ -24,11 +23,12 @@ export function loader({ request }: Route.LoaderArgs) {
 
 export default function Home({ loaderData: featured }: Route.ComponentProps) {
   return (
-    <main>
-      <Hero />
-      <Scenes projects={featured} />
-      <About />
-      <Contact />
-    </main>
+    <>
+      <main>
+        <Hero />
+        <Scenes projects={featured} />
+      </main>
+      <Footer />
+    </>
   )
 }

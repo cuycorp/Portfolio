@@ -1,6 +1,6 @@
 # Decide how the contact form sends messages
 
-Status: needs-info
+Status: ready-for-human
 
 Blocked by: 10 (Contact section, without the form), and Francesca's choice below. Does not block going live (11).
 
@@ -22,3 +22,9 @@ GitHub Pages cannot receive a form. How should a visitor's message reach Frances
 - Required fields, success and failure behave as the spec describes, in both languages. If the email app is chosen, first remove the sending, sent and failed states from the spec, since the site cannot know what happened.
 
 Until this is decided, the rest of the Contact section can be built without the form.
+
+## Comments
+
+**2026-12-12, built.** Francesca chose Formspree: https://formspree.io/f/mjyryqkq. The form is on the Contact page (`app/components/ContactForm.tsx`), with sending, sent and failed states in both languages. Tests fake the service and never send a real message.
+
+**2026-12-12, done.** Francesca tried the form herself and it works. The Free plan takes 50 messages a month.

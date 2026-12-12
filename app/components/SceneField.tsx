@@ -56,7 +56,7 @@ export function SceneField({ pictures, area, scenes, onShowing }: Props) {
     let inView = false
     let last = performance.now()
 
-    const target = () => progress(scrollY, stopsOf(scenes(), area.current?.nextElementSibling ?? null))
+    const target = () => progress(scrollY, stopsOf(scenes(), area.current))
     let p = target()
 
     /** Samples the pictures for the screen as it now is: the slow part. */
@@ -163,16 +163,16 @@ function pictureBox(k: number, vw: number, vh: number): Box {
 
 /**
  * The scroll positions at which the morph shows a whole picture: 0 at the top (the hero),
- * and one per Scene when it fills the screen. Then, if anything follows the Scenes
- * (`next`), the one where its top is at mid-screen, by which time the dots are gone.
- * None lies beyond the page's end; if the page ends with the last Scene, so do the dots.
+ * and one per Scene when it fills the screen. Then the one where the Scenes' end (`area`)
+ * is at mid-screen, by which time the dots are gone. None lies beyond the page's end: a
+ * footer too short to reach mid-screen finds the dots gone once the page ends.
  */
-function stopsOf(scenes: HTMLElement[], next: Element | null): number[] {
+function stopsOf(scenes: HTMLElement[], area: HTMLElement | null): number[] {
   const vh = innerHeight
   const bottom = document.documentElement.scrollHeight - vh
   const top = (el: Element) => el.getBoundingClientRect().top + scrollY
   const stops = [0, ...scenes.map((el) => top(el) + (el.clientHeight - vh) / 2)].map((s) => Math.min(Math.max(s, 0), bottom))
-  const gone = next ? Math.min(top(next) - vh / 2, bottom) : 0
+  const gone = area ? Math.min(top(area) + area.offsetHeight - vh / 2, bottom) : 0
   if (gone > stops[stops.length - 1]) stops.push(gone)
   return stops
 }

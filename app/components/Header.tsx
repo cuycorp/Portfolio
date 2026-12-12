@@ -1,80 +1,83 @@
-import { useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router'
-import { cvUrl } from '../cv'
-import { useIsNotFound, useLang } from '../i18n'
-import { homeSectionPath, scenesPath } from '../projects/paths'
-import { WIDE } from '../wide'
-import { ABOUT_ID } from './About'
+import { useSyncExternalStore } from 'react'
+import { Link, NavLink } from 'react-router'
+import { type Lang, useIsNotFound, useLang } from '../i18n'
+import { aboutPath, contactPath } from '../paths'
 import { LanguageSwitch } from './LanguageSwitch'
 
 const LABELS = {
-  en: { nav: 'Main', menu: 'Menu', projects: 'Projects', about: 'About', cv: 'CV' },
-  fr: { nav: 'Principale', menu: 'Menu', projects: 'Projets', about: 'À propos', cv: 'CV' },
+  en: { nav: 'Main', about: 'About', contact: 'Contact' },
+  fr: { nav: 'Principale', about: 'À propos', contact: 'Contact' },
 } as const
 
-const MENU_ID = 'site-menu'
-
 /**
- * The header every page shares: the name (to the top of the homepage), then the
- * navigation, whose "Projects" and "About" lead to those parts of the homepage, from
- * any page. Below 760px the navigation folds behind a Menu button. The fold uses the
- * browser's popover, which opens and closes by mouse, touch and keyboard (Escape, or a
- * click outside), and works before any script has loaded. From 760px up the same list
- * is simply shown in the bar.
+ * The header every page shares, after nathalytorpoco.com: the name (to the top of the
+ * homepage), "About" above "Contact" (the one being read is underlined),
+ * Paris above the time there, and the language switch. On phones the name takes a line
+ * of its own and the rest sits below it, so nothing hides behind a menu button.
  */
 export function Header() {
   const lang = useLang()
   const t = LABELS[lang]
   const notFound = useIsNotFound()
-  const menuPanel = useRef<HTMLElement>(null)
-  const { key } = useLocation()
-  const foldMenu = () => {
-    if (menuPanel.current?.matches(':popover-open')) menuPanel.current.hidePopover()
-  }
-
-  // A link inside the open menu leads somewhere new: fold the menu away.
-  useEffect(foldMenu, [key])
-
-  // An open menu would float over the bar once the window is wide enough to show the
-  // links in it (a rotated tablet, a widened window), so fold it away then too.
-  useEffect(() => {
-    const wide = matchMedia(WIDE)
-    wide.addEventListener('change', foldMenu)
-    return () => wide.removeEventListener('change', foldMenu)
-  }, [])
-
   return (
-    <header className="flex h-(--header-height) items-center justify-between gap-6 px-[4vw]">
-      <Link to={`/${lang}/`} className="text-xl font-semibold tracking-tight">
+    <header className="flex h-(--header-height) flex-wrap content-center items-start gap-x-8 gap-y-3 px-[4vw] text-[1.0625rem] leading-normal md:items-center md:gap-x-16">
+      <Link to={`/${lang}/`} className="w-full text-xl font-semibold tracking-tight md:mr-auto md:w-auto">
         Francesca Camarena
       </Link>
-      <button type="button" popoverTarget={MENU_ID} className="cursor-pointer font-semibold md:hidden">
-        {t.menu}
-      </button>
-      <nav
-        ref={menuPanel}
-        id={MENU_ID}
-        popover="auto"
-        aria-label={t.nav}
-        className={[
-          // Phones: a panel under the header, when open.
-          'inset-auto top-16 right-[4vw] m-0 min-w-48 flex-col items-start gap-5 rounded-xl border border-muted bg-page p-6 text-ink',
-          'open:flex',
-          // From 760px up: always shown, in the bar.
-          'md:static md:flex md:min-w-0 md:flex-row md:items-center md:gap-8 md:overflow-visible md:border-0 md:bg-transparent md:p-0',
-        ].join(' ')}
-      >
-        <Link to={scenesPath(lang)} className="underline underline-offset-4">
-          {t.projects}
-        </Link>
-        <Link to={homeSectionPath(lang, ABOUT_ID)} className="underline underline-offset-4">
-          {t.about}
-        </Link>
-        <a href={cvUrl(lang)} type="application/pdf" hrefLang={lang} className="underline underline-offset-4">
-          {t.cv}
-        </a>
-        {!notFound && <LanguageSwitch />}
+      <nav aria-label={t.nav} className="grid justify-items-start">
+        <RollingLink to={aboutPath(lang)}>{t.about}</RollingLink>
+        <RollingLink to={contactPath(lang)}>{t.contact}</RollingLink>
       </nav>
+      <p className="text-muted">
+        Paris
+        <br />
+        <ParisTime lang={lang} />
+      </p>
+      {!notFound && (
+        <div className="ml-auto md:ml-0">
+          <LanguageSwitch />
+        </div>
+      )}
     </header>
   )
+}
+
+/** A link whose text rolls up under the cursor, a copy of it following from below. */
+function RollingLink({ to, children }: { to: string; children: string }) {
+  return (
+    <NavLink to={to} className="group block overflow-hidden underline-offset-4 aria-[current=page]:underline">
+      <span className="relative block transition-transform duration-300 group-hover:-translate-y-full">
+        {children}
+        <span aria-hidden className="absolute top-full left-0">
+          {children}
+        </span>
+      </span>
+    </NavLink>
+  )
+}
+
+/** How each language writes the time in Paris, wherever the visitor is: "3:01 PM", "15:01". */
+const PARIS_TIME: Record<Lang, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat('en-US', { timeStyle: 'short', timeZone: 'Europe/Paris' }),
+  fr: new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short', timeZone: 'Europe/Paris' }),
+}
+
+/**
+ * The time in Paris, to the minute. The prerendered page cannot know it, so its place
+ * stays empty until the page's script takes over. The clock is read every second, but
+ * the page only changes when the text does.
+ */
+function ParisTime({ lang }: { lang: Lang }) {
+  const time = useSyncExternalStore(
+    everySecond,
+    () => PARIS_TIME[lang].format(new Date()),
+    () => '',
+  )
+  // Wide enough for the longest time, so that nothing beside it moves.
+  return <time className="inline-block min-w-[4.6em] whitespace-nowrap tabular-nums">{time}</time>
+}
+
+function everySecond(changed: () => void) {
+  const id = setInterval(changed, 1000)
+  return () => clearInterval(id)
 }
