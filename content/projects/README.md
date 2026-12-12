@@ -1,8 +1,8 @@
 # Projects
 
 Each folder here is one Project, and its name is the Project's address:
-`textile-inspection/` becomes `/en/projects/textile-inspection/` and `/fr/projects/textile-inspection/`.
-Adding a folder adds the Project to the index and gives it its own pages; no code changes.
+`textile-inspection/` becomes `/projects/textile-inspection/`.
+Adding a folder gives the Project its own page; no code changes.
 
 A folder holds:
 
@@ -25,19 +25,13 @@ A folder holds:
   shape in its Accent Colour. Without a `hero`, the placeholder heads its page and its Scene
   is drawn from it. A page with no gallery items has no gallery.
 
-  Any text can be the same in both languages (`"Python"`) or written per language
-  (`{ "en": "Machine vision", "fr": "Vision industrielle" }`). The French may be left out.
-
-- **`en.md`**: the Story in English. It starts with the title as a `# ` heading, then the
+- **`story.md`**: the Story. It starts with the title as a `# ` heading, then the
   summary in one paragraph. Then come the sections, as `## ` headings:
   Problem, Constraints, Design, Build, Testing, Results. Any section can be left out, and
   the page always shows them in that order. An image on a line of its own,
   `![what it shows](photo.jpg)`, appears beside its section's text. Several images,
   one per line, appear together in a grid, in the order written. A video is written the
   same way: `![what it shows](clip.mp4)`.
-
-- **`fr.md`**: the same in French, optional (the English is shown until it exists). Its
-  headings are Problème, Contraintes, Conception, Réalisation, Tests, Résultats.
 
 - **The media files** named above: pictures (`.jpg`, `.png`, `.webp`, `.avif`, `.gif`) and
   short videos (`.mp4` or `.webm`). Strip location data from photos before adding them,

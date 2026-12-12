@@ -1,8 +1,7 @@
 import { cp, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Config } from '@react-router/dev/config'
-import { LANGS } from './app/i18n.ts'
-import { aboutPath, contactPath } from './app/paths.ts'
+import { ABOUT_PATH, CONTACT_PATH, HOME_PATH } from './app/paths.ts'
 import { loadProjects } from './app/projects/content.server.ts'
 import { projectPath } from './app/projects/paths.ts'
 import { BASE_PATH, BUILD_DIR } from './site.config.ts'
@@ -11,19 +10,9 @@ export default {
   ssr: false, // GitHub Pages only serves files: every page is prerendered at build time
   basename: BASE_PATH,
   buildDirectory: BUILD_DIR,
-  // Every page, in every language: one per Project folder, so adding a folder adds a page.
+  // Every page: one per Project folder, so adding a folder adds a page.
   async prerender() {
-    const projects = loadProjects()
-    return [
-      '/',
-      '/404',
-      ...LANGS.flatMap((lang) => [
-        `/${lang}/`,
-        aboutPath(lang),
-        contactPath(lang),
-        ...projects.map((p) => projectPath(lang, p.slug)),
-      ]),
-    ]
+    return [HOME_PATH, ABOUT_PATH, CONTACT_PATH, ...loadProjects().map((p) => projectPath(p.slug)), '/404']
   },
   // Prerendered pages land in a folder named after the base path while assets do not.
   // GitHub Pages serves the uploaded folder at the base path already, so lift them up.

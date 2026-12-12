@@ -12,14 +12,13 @@ export function useCountedVisits() {
 
 /**
  * Only people on the published site count: not a local preview, nor a browser driven by a
- * test. The bare address only redirects, so the homepage it leads to is counted instead.
+ * test.
  */
-const isVisit = (path: string) =>
-  __GOATCOUNTER__ !== '' && window.location.href.startsWith(__SITE_URL__) && !navigator.webdriver && path !== '/'
+const isVisit = () => __GOATCOUNTER__ !== '' && window.location.href.startsWith(__SITE_URL__) && !navigator.webdriver
 
 /** The path is the one inside the site, so the counts carry over to a custom domain. */
 function countVisit(path: string) {
-  if (!isVisit(path)) return
+  if (!isVisit()) return
   const visit = new URLSearchParams({
     p: path,
     t: document.title,

@@ -2,25 +2,19 @@
   "accent": "#FF6A2B",
   "featured": true,
   "order": 1,
-  "role": { "en": "Solo", "fr": "En solo" },
-  "tools": ["Python", "LeRobot", { "en": "SO-100 robot arms", "fr": "Bras robotiques SO-100" }, "Linux"],
+  "role": "Solo",
+  "tools": ["Python", "LeRobot", "SO-100 robot arms", "Linux"],
   "team": 1,
-  "year": { "en": "2026–present", "fr": "2026–aujourd’hui" },
-  "links": [{ "label": { "en": "Code on GitHub", "fr": "Code sur GitHub" }, "url": "https://github.com/cuycorp/RobotPlayground" }],
+  "year": "2026–present",
+  "links": [{ "label": "Code on GitHub", "url": "https://github.com/cuycorp/RobotPlayground" }],
   "hero": {
     "file": "playground.png",
-    "alt": {
-      "en": "A drawing of a cartoon robot, a small figure at its feet, pointing at a simplified Devices screen of cards and buttons",
-      "fr": "Le dessin d’un robot de dessin animé, une petite silhouette à ses pieds, qui montre un écran Appareils simplifié, fait de cartes et de boutons"
-    }
+    "alt": "A drawing of a cartoon robot, a small figure at its feet, pointing at a simplified Devices screen of cards and buttons"
   },
   "gallery": [
     {
       "file": "devices-screen.png",
-      "alt": {
-        "en": "A sketch of the planned Devices screen: each arm and camera with the result of every check, a busy port named with its fix, and the doctor’s commands and output below",
-        "fr": "Une maquette de l’écran Appareils prévu : chaque bras et chaque caméra avec le résultat de chaque vérification, un port occupé nommé avec sa solution, et en dessous les commandes et résultats du diagnostic"
-      }
+      "alt": "A sketch of the planned Devices screen: each arm and camera with the result of every check, a busy port named with its fix, and the doctor’s commands and output below"
     }
   ]
 }

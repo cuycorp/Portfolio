@@ -2,40 +2,28 @@
   "accent": "#1ED98A",
   "featured": true,
   "order": 3,
-  "role": { "en": "Frontend, backend, UI design", "fr": "Frontend, backend, design d’interface" },
+  "role": "Frontend, backend, UI design",
   "tools": ["React", "TypeScript", "Tailwind CSS", "shadcn/ui", "NestJS", "JWT", "Argon2", "Gemini API", "Jest", "Vitest"],
   "team": 5,
-  "year": { "en": "2026–present", "fr": "2026–aujourd’hui" },
+  "year": "2026–present",
   "school": "École 42",
-  "links": [{ "label": { "en": "Code on GitHub", "fr": "Code sur GitHub" }, "url": "https://github.com/lynyam/tokenscope" }],
+  "links": [{ "label": "Code on GitHub", "url": "https://github.com/cuycorp/tokenscope-v2" }],
   "hero": {
     "file": "cost-chart.jpg",
-    "alt": {
-      "en": "Tokenscope’s bar chart of estimated cost by provider and model, from about $2 for the most expensive model down to a few cents, with demo data",
-      "fr": "Le graphique en barres de Tokenscope du coût estimé par fournisseur et par modèle, d’environ 2 $ pour le modèle le plus cher à quelques centimes, avec des données de démonstration"
-    }
+    "alt": "Tokenscope’s bar chart of estimated cost by provider and model, from about $2 for the most expensive model down to a few cents, with demo data"
   },
   "gallery": [
     {
       "file": "landing-page.jpg",
-    "alt": {
-      "en": "On Tokenscope’s landing page, a preview of the analytics page with demo data: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate",
-      "fr": "Sur la page d’accueil de Tokenscope, un aperçu de la page des statistiques avec des données de démonstration : réglages de période et filtres au-dessus du coût estimé, des traces, des jetons d’entrée et de sortie, de la latence moyenne et du taux d’erreur"
-      }
+    "alt": "On Tokenscope’s landing page, a preview of the analytics page with demo data: period and filter controls above the estimated cost, traces, input and output tokens, average latency and error rate"
     },
     {
       "file": "assistant.jpg",
-      "alt": {
-        "en": "The dashboard assistant beside the cost charts, working out the median daily cost from the project’s figures",
-        "fr": "L’assistant du tableau de bord à côté des graphiques de coûts, en train de calculer le coût journalier médian à partir des chiffres du projet"
-      }
+      "alt": "The dashboard assistant beside the cost charts, working out the median daily cost from the project’s figures"
     },
     {
       "file": "costs-and-tokens.jpg",
-      "alt": {
-        "en": "Two bar charts: estimated cost by provider and model, and input and output tokens for each model",
-        "fr": "Deux graphiques en barres : le coût estimé par fournisseur et par modèle, et les jetons d’entrée et de sortie de chaque modèle"
-      }
+      "alt": "Two bar charts: estimated cost by provider and model, and input and output tokens for each model"
     }
   ]
 }

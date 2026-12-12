@@ -2,11 +2,11 @@
   "accent": "#FF6A2B",
   "featured": true,
   "order": 1,
-  "role": { "en": "Fixture role", "fr": "Rôle de test" },
+  "role": "Fixture role",
   "tools": ["Tool A", "Tool B"],
   "team": 1,
   "year": "2024",
   "school": "Fixture School",
   "links": [{ "label": "Code", "url": "https://example.com/code" }],
-  "hero": { "file": "picture.jpg", "alt": { "en": "An orange rectangle", "fr": "Un rectangle orange" } }
+  "hero": { "file": "picture.jpg", "alt": "An orange rectangle" }
 }

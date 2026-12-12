@@ -2,19 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Halftone } from '../halftone/Halftone'
 import { HEADING_FACE, type Paint, headingFaceLoaded, photo, placeholder } from '../halftone/halftone'
-import { useLang } from '../i18n'
 import type { ProjectView } from '../projects/content.server'
 import { SCENES_ID, mediaSrc, projectPath } from '../projects/paths'
 import { useWide } from '../wide'
 import { SceneField } from './SceneField'
 
 /** What a Scene shows of its Project, read from the Project's folder at build time. */
-export type SceneProject = Pick<ProjectView, 'slug' | 'accent' | 'title' | 'summary' | 'scene' | 'textLang'>
-
-const LABELS = {
-  en: { view: 'View project' },
-  fr: { view: 'Voir le projet' },
-} as const
+export type SceneProject = Pick<ProjectView, 'slug' | 'accent' | 'title' | 'summary' | 'scene'>
 
 /**
  * One Scene per Featured Project, each filling the screen: its picture on one side, and
@@ -34,8 +28,6 @@ const LABELS = {
  *   "View project" links.
  */
 export function Scenes({ projects }: { projects: SceneProject[] }) {
-  const lang = useLang()
-  const t = LABELS[lang]
   const wide = useWide()
   const paints = useScenePaints(projects)
   const pictures = useMemo(() => projects.map((p, k) => ({ paint: paints[k], accent: p.accent })), [projects, paints])
@@ -50,7 +42,7 @@ export function Scenes({ projects }: { projects: SceneProject[] }) {
         {wide && shown && (
           <>
             <SceneField pictures={pictures} area={area} scenes={scenes} onShowing={setShowing} />
-            <Link to={projectPath(lang, shown.slug)} tabIndex={-1} aria-hidden="true" data-cover className="absolute inset-0" />
+            <Link to={projectPath(shown.slug)} tabIndex={-1} aria-hidden="true" data-cover className="absolute inset-0" />
           </>
         )}
         {projects.map((p, k) => {
@@ -69,7 +61,6 @@ export function Scenes({ projects }: { projects: SceneProject[] }) {
             >
               {!wide && <StillPicture paint={paints[k]} accent={p.accent} onLeft={pictureOnLeft} />}
               <div
-                lang={p.textLang === lang ? undefined : p.textLang}
                 className={`grid gap-6 md:sticky md:top-0 md:h-svh md:w-[34vw] md:content-center ${pictureOnLeft ? 'md:ml-auto' : ''}`}
               >
                 <h2 id={`scene-${p.slug}`} className="text-4xl leading-none font-semibold tracking-tight md:text-[clamp(2.2rem,4vw,4.4rem)]">
@@ -77,8 +68,8 @@ export function Scenes({ projects }: { projects: SceneProject[] }) {
                 </h2>
                 <p className="max-w-[36ch] text-lg leading-snug text-muted text-pretty md:text-[clamp(1.05rem,1.4vw,1.4rem)]">{p.summary}</p>
                 <Link
-                  to={projectPath(lang, p.slug)}
-                  aria-label={`${t.view}: ${p.title}`}
+                  to={projectPath(p.slug)}
+                  aria-label={`View project: ${p.title}`}
                   className={[
                     'justify-self-start font-semibold underline decoration-(--accent) decoration-2 underline-offset-[0.3em] md:text-[clamp(1rem,1.3vw,1.25rem)]',
                     wide
@@ -86,7 +77,7 @@ export function Scenes({ projects }: { projects: SceneProject[] }) {
                       : 'group-hover:decoration-4 after:absolute after:inset-0',
                   ].join(' ')}
                 >
-                  {t.view}
+                  View project
                 </Link>
               </div>
             </section>

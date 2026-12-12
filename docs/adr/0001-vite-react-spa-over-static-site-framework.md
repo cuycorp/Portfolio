@@ -6,3 +6,7 @@ The portfolio is built with React, TypeScript, Vite and Tailwind CSS (with GSAP 
 
 - **Astro + React islands**: purpose-built for folder-per-Project content and EN/FR routing, but a new framework to learn.
 - **Next.js**: industry-standard React, but heavier setup for file-based content and i18n than this site needs.
+
+## Since then
+
+- 2026-12-12: the site is in English only, so routes no longer exist per language. The decision stands.

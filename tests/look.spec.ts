@@ -6,7 +6,7 @@ for (const system of ['light', 'dark'] as const) {
     test.use({ colorScheme: system })
 
     test('sees light lettering on near-black', async ({ page }) => {
-      await page.goto('en/')
+      await page.goto('')
       await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(5, 6, 7)')
       await expect(page.locator('body')).toHaveCSS('color', 'rgb(243, 244, 242)')
     })

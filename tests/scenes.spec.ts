@@ -4,28 +4,21 @@ import { BASE_PATH } from '../site.config.ts'
 import { FIXTURE_SITE } from './fixture-site.ts'
 import { expect, test } from './fixtures'
 
-/** The Featured Projects, in their chosen order, as each language names them. */
+/** The Featured Projects, in their chosen order. */
 const SCENES = [
-  { slug: 'robot-playground', en: 'Robot Playground', fr: 'Robot Playground' },
-  { slug: 'textile-inspection', en: 'Textile Inspection', fr: 'Inspection textile' },
-  { slug: 'tokenscope', en: 'Tokenscope', fr: 'Tokenscope' },
+  { slug: 'robot-playground', name: 'Robot Playground' },
+  { slug: 'textile-inspection', name: 'Textile Inspection' },
+  { slug: 'tokenscope', name: 'Tokenscope' },
 ] as const
 
-const VIEW = { en: 'View project', fr: 'Voir le projet' } as const
-
-for (const lang of ['en', 'fr'] as const) {
-  test(`the ${lang} Scenes follow the hero, one per Featured Project, in order`, async ({ page }) => {
-    await page.goto(`${lang}/`)
-    const names = page.locator('#projects').getByRole('heading', { level: 2 })
-    await expect(names).toHaveText(SCENES.map((s) => s[lang]))
-    for (const scene of SCENES) {
-      await expect(page.getByRole('link', { name: `${VIEW[lang]}: ${scene[lang]}` })).toHaveAttribute(
-        'href',
-        new RegExp(`/${lang}/projects/${scene.slug}/$`),
-      )
-    }
-  })
-}
+test('the Scenes follow the hero, one per Featured Project, in order', async ({ page }) => {
+  await page.goto('')
+  const names = page.locator('#projects').getByRole('heading', { level: 2 })
+  await expect(names).toHaveText(SCENES.map((s) => s.name))
+  for (const scene of SCENES) {
+    await expect(page.getByRole('link', { name: `View project: ${scene.name}` })).toHaveAttribute('href', projectAddress(scene.slug))
+  }
+})
 
 /** A Scene, found by its Project's name. */
 const sceneOf = (page: Page, name: string) => page.getByRole('region', { name })
@@ -37,15 +30,15 @@ const linkAt = (page: Page, { x, y }: Point) =>
   page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href') ?? null, [x, y])
 
 /** The address of a Project's page. */
-const projectAddress = (slug: string, lang = 'en') => `${BASE_PATH}${lang}/projects/${slug}/`
+const projectAddress = (slug: string) => `${BASE_PATH}projects/${slug}/`
 
 /**
  * Brings a Scene into view, and gives a point on it away from its text: where its picture
  * is. On wide screens the dots glide into the picture after the scroll, so this also waits
  * until a click there would open the Scene's Project: as soon as its picture is showing.
  */
-async function spotOnPicture(page: Page, scene: (typeof SCENES)[number], lang: 'en' | 'fr' = 'en') {
-  const section = sceneOf(page, scene[lang])
+async function spotOnPicture(page: Page, scene: (typeof SCENES)[number]) {
+  const section = sceneOf(page, scene.name)
   await section.scrollIntoViewIfNeeded()
   const box = (await section.boundingBox())!
   const text = (await section.getByRole('heading').boundingBox())!
@@ -55,25 +48,25 @@ async function spotOnPicture(page: Page, scene: (typeof SCENES)[number], lang: '
     text.width < box.width / 2
       ? { x: box.x + box.width * (textOnLeft ? 0.75 : 0.25), y: box.y + box.height / 2 }
       : { x: box.x + box.width / 2, y: (box.y + text.y) / 2 }
-  await expect.poll(() => linkAt(page, spot)).toBe(projectAddress(scene.slug, lang))
+  await expect.poll(() => linkAt(page, spot)).toBe(projectAddress(scene.slug))
   return spot
 }
 
 for (const [k, scene] of SCENES.entries()) {
-  test(`a click anywhere on Scene ${k + 1} opens ${scene.en}`, async ({ page }) => {
-    await page.goto('en/')
+  test(`a click anywhere on Scene ${k + 1} opens ${scene.name}`, async ({ page }) => {
+    await page.goto('')
     const { x, y } = await spotOnPicture(page, scene)
     await page.mouse.click(x, y)
-    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}en/projects/${scene.slug}/$`))
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(scene.en)
+    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}projects/${scene.slug}/$`))
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(scene.name)
   })
 }
 
 for (const [k, scene] of SCENES.entries()) {
   if (k === 0) continue
   const before = SCENES[k - 1]
-  test(`a click straight after the morph from ${before.en} to ${scene.en} opens ${scene.en}`, async ({ page }) => {
-    await page.goto('en/')
+  test(`a click straight after the morph from ${before.name} to ${scene.name} opens ${scene.name}`, async ({ page }) => {
+    await page.goto('')
     await spotOnPicture(page, before)
     const { x, y } = await spotOnPicture(page, scene)
     await page.mouse.click(x, y)
@@ -82,7 +75,7 @@ for (const [k, scene] of SCENES.entries()) {
 }
 
 test('scrolling to a later Scene and back, then clicking, opens the earlier one', async ({ page }) => {
-  await page.goto('en/')
+  await page.goto('')
   await spotOnPicture(page, SCENES[0])
   await spotOnPicture(page, SCENES[2])
   const { x, y } = await spotOnPicture(page, SCENES[0])
@@ -91,7 +84,7 @@ test('scrolling to a later Scene and back, then clicking, opens the earlier one'
 })
 
 test('a click on the hero opens no Project, even with the first Scene on screen', async ({ page }) => {
-  await page.goto('en/')
+  await page.goto('')
   // Half-way between the hero and the first Scene: the hero's lower part is still on screen.
   const hero = page.locator('main > section').first()
   await page.mouse.wheel(0, (await hero.boundingBox())!.height / 2)
@@ -100,11 +93,11 @@ test('a click on the hero opens no Project, even with the first Scene on screen'
   const onHero = { x: heroBox.x + heroBox.width * 0.1, y: heroBox.y + heroBox.height * 0.9 }
   await expect.poll(() => linkAt(page, onHero)).toBeNull()
   await page.mouse.click(onHero.x, onHero.y)
-  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}en/$`))
+  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}$`))
 })
 
 test('a modified click on a Scene opens its Project in a new tab, and the homepage stays', async ({ page, context }) => {
-  await page.goto('en/')
+  await page.goto('')
   const { x, y } = await spotOnPicture(page, SCENES[1])
   await page.mouse.move(x, y)
   const [tab] = await Promise.all([
@@ -116,14 +109,14 @@ test('a modified click on a Scene opens its Project in a new tab, and the homepa
       await page.keyboard.up('ControlOrMeta')
     })(),
   ])
-  await expect(tab).toHaveURL(new RegExp(`en/projects/${SCENES[1].slug}/$`))
-  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}en/$`))
+  await expect(tab).toHaveURL(new RegExp(`projects/${SCENES[1].slug}/$`))
+  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}$`))
 })
 
 test('each "View project" link is reached by keyboard, in Scene order, and opens its Project', async ({ page }) => {
-  await page.goto('en/')
+  await page.goto('')
   for (const scene of SCENES) {
-    const link = page.getByRole('link', { name: `${VIEW.en}: ${scene.en}` })
+    const link = page.getByRole('link', { name: `View project: ${scene.name}` })
     for (let presses = 0; presses < 20 && !(await link.evaluate((a) => a === document.activeElement)); presses++) {
       await page.keyboard.press('Tab')
     }
@@ -132,7 +125,7 @@ test('each "View project" link is reached by keyboard, in Scene order, and opens
   }
   await page.keyboard.press('Shift+Tab') // back to the second Scene
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}en/projects/${SCENES[1].slug}/$`))
+  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}projects/${SCENES[1].slug}/$`))
 })
 
 /** Whether a Scene fills the middle of the screen: the one the visitor is looking at. */
@@ -143,19 +136,19 @@ async function sceneShowing(page: Page, name: string) {
 }
 
 for (const [k, scene] of SCENES.entries()) {
-  test(`going back from ${scene.en} lands on Scene ${k + 1}`, async ({ page }) => {
-    await page.goto('en/')
+  test(`going back from ${scene.name} lands on Scene ${k + 1}`, async ({ page }) => {
+    await page.goto('')
     const { x, y } = await spotOnPicture(page, scene)
     await page.mouse.click(x, y)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(scene.en)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(scene.name)
     await page.goBack()
-    await expect(sceneOf(page, scene.en)).toBeVisible()
-    await expect.poll(() => sceneShowing(page, scene.en)).toBe(true)
+    await expect(sceneOf(page, scene.name)).toBeVisible()
+    await expect.poll(() => sceneShowing(page, scene.name)).toBe(true)
   })
 }
 
 test('a jump away from the Scenes, to the top or the end of the page, leaves no dots behind', async ({ page }) => {
-  await page.goto('en/')
+  await page.goto('')
   // How many pixels right of centre are in colour: dots, in any Scene's Accent Colour. The text is not.
   const coloured = async () => {
     const png = await page.screenshot({ clip: { x: 640, y: 200, width: 640, height: 200 } })
@@ -175,7 +168,7 @@ test('a jump away from the Scenes, to the top or the end of the page, leaves no 
     }, `data:image/png;base64,${png.toString('base64')}`)
   }
   for (const key of ['Home', 'End']) {
-    await sceneOf(page, SCENES[0].en).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await sceneOf(page, SCENES[0].name).evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await expect.poll(coloured).toBeGreaterThan(1000)
     await page.keyboard.press(key)
     await expect.poll(coloured).toBe(0)
@@ -190,11 +183,11 @@ test('each Project\'s page opens on the picture its Scene is drawn from', async 
     if (slug && r.resourceType() === 'image') drawn.set(slug, r.url())
   }
   page.on('request', record)
-  await page.goto('en/')
+  await page.goto('')
   await expect.poll(() => drawn.size).toBe(SCENES.length)
   page.off('request', record)
   for (const scene of SCENES) {
-    await page.goto(`en/projects/${scene.slug}/`)
+    await page.goto(`projects/${scene.slug}/`)
     const top = page.locator('main').getByRole('img').first()
     await expect.poll(() => top.evaluate((img: HTMLImageElement) => img.currentSrc)).toBe(drawn.get(scene.slug))
   }
@@ -202,7 +195,7 @@ test('each Project\'s page opens on the picture its Scene is drawn from', async 
 
 test('only Featured Projects become Scenes', async ({ page }) => {
   // Of the three fixture Projects, only the first is Featured.
-  await page.goto(`${FIXTURE_SITE}en/`)
+  await page.goto(FIXTURE_SITE)
   await expect(page.locator('#projects').getByRole('heading', { level: 2 })).toHaveText(['First Fixture'])
 })
 
@@ -217,8 +210,8 @@ test('on a machine too slow for the morph, the dots spread wider', async ({ page
     }
     requestAnimationFrame(busy)
   })
-  await page.goto('en/')
-  await sceneOf(page, SCENES[0].en).scrollIntoViewIfNeeded()
+  await page.goto('')
+  await sceneOf(page, SCENES[0].name).scrollIntoViewIfNeeded()
   const spacing = () => page.locator('canvas[data-spacing]').getAttribute('data-spacing').then(Number)
   await expect.poll(spacing, { timeout: 20_000 }).toBeGreaterThan(5)
 })
@@ -227,9 +220,9 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 740 }, hasTouch: true })
 
   test('the Scenes never scroll sideways', async ({ page }) => {
-    await page.goto('en/')
+    await page.goto('')
     for (const scene of SCENES) {
-      await sceneOf(page, scene.en).scrollIntoViewIfNeeded()
+      await sceneOf(page, scene.name).scrollIntoViewIfNeeded()
       const { scroll, client } = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
         client: document.documentElement.clientWidth,
@@ -239,9 +232,9 @@ test.describe('on a phone', () => {
   })
 
   test('a tap on a Scene\'s picture opens its Project', async ({ page }) => {
-    await page.goto('en/')
+    await page.goto('')
     const { x, y } = await spotOnPicture(page, SCENES[2])
     await page.touchscreen.tap(x, y)
-    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}en/projects/${SCENES[2].slug}/$`))
+    await expect(page).toHaveURL(new RegExp(`${BASE_PATH}projects/${SCENES[2].slug}/$`))
   })
 })

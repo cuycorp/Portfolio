@@ -11,17 +11,11 @@
   "gallery": [
     {
       "file": "picture.jpg",
-      "alt": {
-        "en": "A small rectangle, in the gallery",
-        "fr": "Un petit rectangle, dans la galerie"
-      }
+      "alt": "A small rectangle, in the gallery"
     },
     {
       "file": "clip.webm",
-      "alt": {
-        "en": "A short test clip",
-        "fr": "Un court extrait de test"
-      }
+      "alt": "A short test clip"
     }
   ]
 }

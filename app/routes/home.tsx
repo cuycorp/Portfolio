@@ -2,24 +2,21 @@ import { Footer } from '../components/Footer'
 import { Hero } from '../components/Hero'
 import { Scenes } from '../components/Scenes'
 import { HOME_META } from '../content/home'
-import { langOf, langOfUrl } from '../i18n'
 import { pageMeta } from '../meta'
-import { loadProjects, viewIn } from '../projects/content.server'
+import { loadProjects, viewOf } from '../projects/content.server'
 import type { Route } from './+types/home'
 
 export const meta = ({ location }: Route.MetaArgs) =>
-  pageMeta({ pathname: location.pathname, ...HOME_META[langOf(location.pathname)] })
+  pageMeta({ pathname: location.pathname, ...HOME_META })
 
 /** The Featured Projects, in their chosen order: one Scene each. */
-export function loader({ request }: Route.LoaderArgs) {
-  const lang = langOfUrl(request.url)
-  return loadProjects()
+export const loader = () =>
+  loadProjects()
     .filter((p) => p.meta.featured)
     .map((project) => {
-      const { slug, accent, title, summary, scene, textLang } = viewIn(project, lang)
-      return { slug, accent, title, summary, scene, textLang }
+      const { slug, accent, title, summary, scene } = viewOf(project)
+      return { slug, accent, title, summary, scene }
     })
-}
 
 export default function Home({ loaderData: featured }: Route.ComponentProps) {
   return (

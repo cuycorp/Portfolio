@@ -3,18 +3,14 @@ import { Link } from 'react-router'
 import { CONTACT } from '../content/contact'
 import { Halftone } from '../halftone/Halftone'
 import { HEADING_FACE, type Paint, SPACING, headingFaceLoaded, lettering } from '../halftone/halftone'
-import { useLang } from '../i18n'
-import { contactPath } from '../paths'
+import { CONTACT_PATH } from '../paths'
 import { useWide } from '../wide'
-
-const LABELS = { en: { email: 'Send an email' }, fr: { email: 'Envoyer un e-mail' } } as const
 
 /**
  * How the homepage, About and Contact end, after nathalytorpoco.com: her name, the year
  * and city, "Send an email" (to the Contact page's form), and her name again in dots across the full width.
  */
 export function Footer() {
-  const lang = useLang()
   const name = useNamePaint()
   // Finer dots on phones, where the name is only a few rows of dots tall.
   const spacing = useWide() ? SPACING : SPACING / 2
@@ -26,8 +22,8 @@ export function Footer() {
           <br />
           {CONTACT.city}
         </p>
-        <Link to={contactPath(lang)} className="underline decoration-2 underline-offset-[0.3em] hover:decoration-4">
-          {LABELS[lang].email}
+        <Link to={CONTACT_PATH} className="underline decoration-2 underline-offset-[0.3em] hover:decoration-4">
+          Send an email
         </Link>
       </div>
       {/* The site's signal orange. The name belongs to no Project, so it keeps this colour

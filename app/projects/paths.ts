@@ -1,7 +1,5 @@
-import type { Lang } from '../i18n'
-
-/** A Project's page, as a path inside the site: "/en/projects/<project>/". */
-export const projectPath = (lang: Lang, slug: string) => `/${lang}/projects/${slug}/`
+/** A Project's page, as a path inside the site: "/projects/<project>/". */
+export const projectPath = (slug: string) => `/projects/${slug}/`
 
 /** The id of the homepage's Scenes, the Featured Projects. */
 export const SCENES_ID = 'projects'

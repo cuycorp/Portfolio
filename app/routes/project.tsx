@@ -1,36 +1,17 @@
 // One Project's page, built from its folder (see app/projects/content.server.ts).
 import { Link, data } from 'react-router'
-import { langOfUrl, useLang } from '../i18n'
 import { pageMeta } from '../meta'
-import { loadProjects, neighboursOf, viewIn } from '../projects/content.server'
+import { loadProjects, neighboursOf, viewOf } from '../projects/content.server'
 import { Cover, Media } from '../projects/Media'
 import { isVideo, mediaPath, projectPath } from '../projects/paths'
 import { SECTION_HEADINGS } from '../projects/sections'
 import type { Route } from './+types/project'
 
-const LABELS = {
-  en: {
-    role: 'Role', tools: 'Tools', team: 'Team', year: 'Year', company: 'Company', school: 'School', links: 'Links',
-    people: (n: number) => (n === 1 ? '1 person' : `${n} people`),
-    tldr: 'TL;DR: skip to the results',
-    gallery: 'Gallery',
-    more: 'More projects', top: 'Back to top', previous: 'Previous project', next: 'Next project',
-  },
-  fr: {
-    role: 'Rôle', tools: 'Outils', team: 'Équipe', year: 'Année', company: 'Entreprise', school: 'École', links: 'Liens',
-    people: (n: number) => (n === 1 ? '1 personne' : `${n} personnes`),
-    tldr: 'En bref : aller aux résultats',
-    gallery: 'Galerie',
-    more: 'Autres projets', top: 'Haut de page', previous: 'Projet précédent', next: 'Projet suivant',
-  },
-} as const
-
-export function loader({ params, request }: Route.LoaderArgs) {
+export function loader({ params }: Route.LoaderArgs) {
   const projects = loadProjects()
   const project = projects.find((p) => p.slug === params.slug)
   if (!project) throw data('No such Project', { status: 404 })
-  const lang = langOfUrl(request.url)
-  return { ...viewIn(project, lang), neighbours: neighboursOf(projects, project.slug, lang) }
+  return { ...viewOf(project), neighbours: neighboursOf(projects, project.slug) }
 }
 
 export const meta = ({ loaderData: p, location }: Route.MetaArgs) =>
@@ -46,25 +27,20 @@ export const meta = ({ loaderData: p, location }: Route.MetaArgs) =>
     : [{ title: 'Page not found · Francesca Camarena' }]
 
 export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
-  const lang = useLang()
-  const t = LABELS[lang]
-  // A Story not yet written in this language is shown in English, and marked as such.
-  const fallbackLang = p.textLang === lang ? undefined : p.textLang
-  const headings = SECTION_HEADINGS[p.textLang]
   const hasResults = p.sections.some((s) => s.key === 'results')
   const mediaOnLeft = new Set(p.sections.filter((s) => s.media.length > 0).filter((_, i) => i % 2 === 1).map((s) => s.key))
 
   const facts: [string, React.ReactNode[]][] = [
-    [t.role, [p.role]],
-    [t.tools, p.tools],
-    [t.team, [t.people(p.team)]],
-    [t.year, [p.year]],
+    ['Role', [p.role]],
+    ['Tools', p.tools],
+    ['Team', [p.team === 1 ? '1 person' : `${p.team} people`]],
+    ['Year', [p.year]],
   ]
-  if (p.company) facts.push([t.company, [p.company]])
-  if (p.school) facts.push([t.school, [p.school]])
+  if (p.company) facts.push(['Company', [p.company]])
+  if (p.school) facts.push(['School', [p.school]])
   if (p.links.length > 0) {
     facts.push([
-      t.links,
+      'Links',
       p.links.map((l) => (
         <a href={l.url} className="underline decoration-(--accent) decoration-2 underline-offset-4">
           {l.label}
@@ -88,19 +64,19 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
         ))}
       </dl>
 
-      <div lang={fallbackLang} className="mt-20 max-w-3xl">
+      <div className="mt-20 max-w-3xl">
         <h1 className="text-5xl font-semibold tracking-tight md:text-7xl">{p.title}</h1>
         <p className="mt-6 text-xl leading-relaxed md:text-2xl">{p.summary}</p>
       </div>
       {hasResults && (
         <p className="mt-8">
           <a href="#results" className="font-semibold underline decoration-(--accent) decoration-2 underline-offset-4">
-            {t.tldr} ↓
+            TL;DR: skip to the results ↓
           </a>
         </p>
       )}
 
-      <div lang={fallbackLang} className="mt-24 grid gap-24 md:gap-32">
+      <div className="mt-24 grid gap-24 md:gap-32">
         {p.sections.map((s) => (
           <section
             key={s.key}
@@ -111,7 +87,7 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
             <div>
               <h2 id={`${s.key}-heading`} className="flex items-center gap-3 text-3xl font-semibold md:text-4xl">
                 <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-(--accent)" />
-                {headings[s.key]}
+                {SECTION_HEADINGS[s.key]}
               </h2>
               <div className="story mt-6 text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: s.html }} />
             </div>
@@ -148,7 +124,7 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
         <section id="gallery" aria-labelledby="gallery-heading" className="mt-24 scroll-mt-8 md:mt-32">
           <h2 id="gallery-heading" className="flex items-center gap-3 text-3xl font-semibold md:text-4xl">
             <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-(--accent)" />
-            {t.gallery}
+            Gallery
           </h2>
           <ul className="mt-10 grid gap-6 md:grid-cols-2">
             {p.gallery.map((item) => (
@@ -160,23 +136,22 @@ export default function ProjectPage({ loaderData: p }: Route.ComponentProps) {
         </section>
       )}
 
-      <nav aria-label={t.more} className="mt-24 grid gap-8 border-t-2 border-(--accent) pt-8 md:mt-32">
+      <nav aria-label="More projects" className="mt-24 grid gap-8 border-t-2 border-(--accent) pt-8 md:mt-32">
         <a href="#top" className="justify-self-start font-semibold underline decoration-(--accent) decoration-2 underline-offset-4">
-          ↑ {t.top}
+          ↑ Back to top
         </a>
         {p.neighbours && (
           <div className="grid gap-8 md:grid-cols-2">
             {([['previous', p.neighbours.previous], ['next', p.neighbours.next]] as const).map(([which, neighbour]) => (
               <Link
                 key={which}
-                to={projectPath(lang, neighbour.slug)}
+                to={projectPath(neighbour.slug)}
                 className={`group grid gap-1 ${which === 'next' ? 'md:text-right' : ''}`}
               >
                 <span className="text-sm text-muted">
-                  {which === 'previous' ? `← ${t.previous}` : `${t.next} →`}
+                  {which === 'previous' ? '← Previous project' : 'Next project →'}
                 </span>
                 <span
-                  lang={neighbour.textLang === lang ? undefined : neighbour.textLang}
                   className="text-2xl font-semibold underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-(--accent) md:text-3xl"
                 >
                   {neighbour.title}

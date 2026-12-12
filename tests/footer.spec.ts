@@ -1,8 +1,8 @@
 import { expect, test } from './fixtures'
 
 // The homepage, About and Contact all end the same way, after nathalytorpoco.com.
-for (const address of ['en/', 'fr/', 'en/about/', 'fr/about/', 'en/contact/', 'fr/contact/']) {
-  test.describe(`${address} without JavaScript`, () => {
+for (const address of ['', 'about/', 'contact/']) {
+  test.describe(`"/${address}" without JavaScript`, () => {
     test.use({ javaScriptEnabled: false })
 
     test('ends with her name, the year and city, and a link to the Contact page; no phone number', async ({ page }) => {
@@ -11,16 +11,15 @@ for (const address of ['en/', 'fr/', 'en/about/', 'fr/about/', 'en/contact/', 'f
       await expect(footer).toContainText(`Francesca Camarena © ${new Date().getFullYear()}`)
       await expect(footer).toContainText('Paris, France')
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0)
-      const email = address.startsWith('en') ? 'Send an email' : 'Envoyer un e-mail'
-      await footer.getByRole('link', { name: email }).click()
-      await expect(page).toHaveURL(new RegExp(`/${address.slice(0, 2)}/contact/$`))
+      await footer.getByRole('link', { name: 'Send an email' }).click()
+      await expect(page).toHaveURL(/\/contact\/$/)
       await expect(page.getByRole('main').locator('form')).toBeVisible()
     })
   })
 }
 
 test('the footer ends with "Francesca Camarena" in dots, across the full width', async ({ page }) => {
-  await page.goto('en/')
+  await page.goto('')
   const footer = page.getByRole('contentinfo')
   const dots = footer.locator('canvas')
   await dots.scrollIntoViewIfNeeded()
@@ -41,6 +40,6 @@ test('the footer ends with "Francesca Camarena" in dots, across the full width',
 test('the year moves on with the calendar, without waiting for the site to be rebuilt', async ({ page }) => {
   const later = new Date().getFullYear() + 3
   await page.clock.setFixedTime(new Date(`${later}-01-01T12:00:00`))
-  await page.goto('en/')
+  await page.goto('')
   await expect(page.getByRole('contentinfo')).toContainText(`Francesca Camarena © ${later}`)
 })

@@ -5,8 +5,8 @@ import { expect, test } from '@playwright/test'
 
 const CASES = [
   ['invalid-metadata', 'project.json', /accent/],
-  ['unknown-heading', 'fr.md', /unknown heading "## Desing"/],
-  ['missing-summary', 'en.md', /summary/],
+  ['unknown-heading', 'story.md', /unknown heading "## Desing"/],
+  ['missing-summary', 'story.md', /summary/],
 ] as const
 
 for (const [name, file, problem] of CASES) {

@@ -10,7 +10,7 @@ Francesca is applying for robotics and software engineering jobs. A CV lists pas
 
 ## Solution
 
-A fast, memorable website in English and French.
+A fast, memorable website in English. (It was first built in French too; Francesca dropped the French on 2026-12-12.)
 
 It opens on "Francesca Camarena." followed by a word that keeps changing: Robotics, Automation, Software. Scrolling leads through one Scene per Featured Project, where thousands of halftone dots rearrange themselves from one Project's picture into the next. Clicking a Scene opens that Project's page, which tells its Story from problem to results. The rest of the homepage covers About, Experience and Education, and ends with a way to get in touch.
 
@@ -23,7 +23,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 1. As a recruiter, I want to see Francesca's name and field as soon as the page opens, so that I know within seconds whether this candidate fits my role.
 2. As a recruiter, I want the changing word to show Robotics, Automation and Software, each in a different typeface, so that I grasp the candidate's range and remember the page.
 3. As a visitor, I want the name to stay still while the word changes, so that the headline is comfortable to read.
-4. As a French-speaking visitor, I want the words to be Robotique, Automatisation and Logiciel, so that the headline makes sense to me.
+4. (Withdrawn 2026-12-12: Francesca keeps the site in English only.)
 5. As a screen-reader user, I want to hear the name and all three words once, so that a changing headline does not keep interrupting me.
 
 ### Scenes
@@ -62,7 +62,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 31. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
 32. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
 33. (Withdrawn 2026-12-11: Francesca keeps her history in her CV; the homepage has About only.)
-34. As a recruiter, I want to open the CV, so that I can file it or forward it. (Changed 2026-12-12: Francesca has one CV, in English. The French page links to it as "CV (en anglais)".)
+34. As a recruiter, I want to open the CV, so that I can file it or forward it. (Francesca has one CV, in English.)
 35. As a recruiter, I want to send a message from a form on the Contact page, so that I can get in touch without leaving the site.
 36. As a recruiter, I want a clear confirmation once my message is sent, so that I know it arrived.
 37. As a recruiter whose message fails to send, I want to keep what I wrote and be offered an email link, so that I do not lose it.
@@ -72,9 +72,9 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Language and look
 
-41. As a visitor, I want English by default, so that the page works for most employers.
-42. As a French-speaking visitor, I want to switch to French and stay on the same page, so that I do not lose my place.
-43. As a French-speaking visitor, I want English text wherever a translation is missing, so that no page is blank or broken.
+41. As a visitor, I want the site in English, so that the page works for most employers.
+42. (Withdrawn 2026-12-12: Francesca keeps the site in English only.)
+43. (Withdrawn 2026-12-12: Francesca keeps the site in English only.)
 44. As a visitor, I want the site to look the same whatever my system's light or dark setting, so that everyone sees its one, deliberate look: Night, light lettering on near-black.
 45. (Withdrawn 2026-12-09: there is no Day theme to choose, see "Colours".)
 46. (Withdrawn 2026-12-09: with one theme, no wrong theme can flash.)
@@ -82,7 +82,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 
 ### Navigation and devices
 
-48. As a visitor, I want a header with About, Contact, the time in Paris and the language, so that I can reach her quickly. (Changed 2026-12-12 by Francesca, after nathalytorpoco.com: Projects and CV left the header.)
+48. As a visitor, I want a header with About, Contact and the time in Paris, so that I can reach her quickly. (Changed 2026-12-12 by Francesca, after nathalytorpoco.com: Projects and CV left the header.)
 49. As a phone visitor, I want the whole header to fit my screen, so that nothing hides behind a menu. (Changed 2026-12-12: with two links left, the menu button is gone.)
 50. As a phone visitor, I want still halftone pictures instead of morphing dots, so that the page is smooth and saves battery.
 51. As a keyboard user, I want to see what is focused and reach everything, so that I can use the site without a mouse.
@@ -93,7 +93,7 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 53. As a recruiter, I want a link pasted into LinkedIn or chat to show that page's own title and summary, so that my colleagues know what it is.
 54. As a visitor, I want every address to work when opened directly, so that shared links never fail.
 55. As a visitor who follows a bad link, I want a helpful "not found" page, so that I can still reach the Projects.
-56. As a search engine, I want each page's text in its HTML in both languages, so that the site can be found.
+56. As a search engine, I want each page's text in its HTML, so that the site can be found.
 
 ### Running the site
 
@@ -102,29 +102,27 @@ Francesca adds a Project by adding a folder of text and images. Publishing is au
 59. As Francesca, I want the build to fail with a clear message if a Project's details are wrong, so that mistakes never go live.
 60. As Francesca, I want every change on the main branch tested and published automatically, so that updating is effortless.
 61. As Francesca, I want a failing test to stop publication, so that a broken site never replaces a working one.
-62. As Francesca, I want visitor counts without cookies, so that I know whether employers look without needing a cookie banner.
+62. As Francesca, I want visitor counts without cookies, so that I know whether employers look without needing a cookie banner. (Put off 2026-12-12 by Francesca, after the first release: ticket 12.)
 63. As Francesca, I want to add my own domain later without a rewrite, so that I can start for free.
 
 ## Implementation Decisions
 
 ### Stack and publishing
 
-- React, TypeScript, Vite and Tailwind CSS, prerendered to one HTML file per page and language, on GitHub Pages (ADR-0001). React Router handles routes.
+- React, TypeScript, Vite and Tailwind CSS, prerendered to one HTML file per page, on GitHub Pages (ADR-0001). React Router handles routes.
 - **GSAP:** ADR-0001 names it, but the prototype's scroll morph did not need it. Do not install it until a ticket does.
 - The site first lives under a sub-path, because the repository is not named after the account. Every link, image and font must respect a configurable base path, so that a custom domain later is a settings change.
 - Pushing to the main branch builds, tests, then publishes. Any failure stops publication.
-- GoatCounter counts visits. Fonts are self-hosted and free.
+- GoatCounter will count visits, after the first release (ticket 12). Fonts are self-hosted and free.
 
-### Routes and languages
+### Routes
 
-- Every page exists under an English and a French prefix: homepage and one page per Project (no Project index: Francesca's decision, 2026-12-10). The bare root leads to English.
-- The language switch goes to the same page in the other language.
-- A missing French text falls back to English, per Project.
-- Each page has its own title, description, link preview, and pointer to its other-language version.
+- The homepage is at the bare address, with no language in any address (Francesca's decision, 2026-12-12). Then About, Contact, and one page per Project (no Project index: her decision, 2026-12-10).
+- Each page has its own title, description and link preview.
 
 ### Homepage
 
-Order: hero, Scenes, footer. About and Contact are pages of their own (`/en/about/`, `/en/contact/`), after nathalytorpoco.com (Francesca's decision, 2026-12-12). Header, after nathalytorpoco.com (Francesca's decision, 2026-12-12): name, About above Contact, Paris above the time there, EN/FR. The CV and LinkedIn are linked from Contact only. (Francesca's decision, 2026-12-11: Experience and Education, built in ticket 09, were dropped, as her CV has them; About is her photo, one paragraph condensed from her own text, skills and languages.)
+Order: hero, Scenes, footer. About and Contact are pages of their own (`/about/`, `/contact/`), after nathalytorpoco.com (Francesca's decision, 2026-12-12). Header, after nathalytorpoco.com (Francesca's decision, 2026-12-12): name, About above Contact, Paris above the time there. The CV and LinkedIn are linked from Contact only. (Francesca's decision, 2026-12-11: Experience and Education, built in ticket 09, were dropped, as her CV has them; About is her photo, one paragraph condensed from her own text, skills and languages.)
 
 ### Hero (settled by the prototype: variant A, "Toolpath")
 
@@ -188,11 +186,11 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 
 ### Content
 
-- One folder per Project holds typed metadata, English text, optional French text, and media. The folder's name is its address.
+- One folder per Project holds typed metadata, its Story (`story.md`), and media. The folder's name is its address.
 - Metadata: Accent Colour, whether it is Featured, order, Role, Tools, Team, Year, optional Company or School, optional Links, and one picture (or video) heading its page, which its Scene is drawn from too.
 - Text is Markdown: a title, a summary, and Story sections as headings. The summary is required, and every other section may be omitted. An unknown heading, missing summary or invalid metadata fails the build and names the file.
 - Adding a Project requires no code change.
-- The About text is typed content in both languages.
+- The About text is typed content.
 
 ### Facts for the first version
 
@@ -200,13 +198,13 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 |---|---|---|---|---|
 | Robot Playground | Solo | 1 | 2026–present (from its repository, 2026-12-10) | Its GitHub repository, `cuycorp/RobotPlayground` |
 | Textile Inspection | System design and lead | 3 | 2021–2022, Creditex (Francesca's correction, 2026-12-10; her CV of 2026-12-12 agrees) | None |
-| Tokenscope | Frontend, backend, UI design | 5 (from the repository's team table; confirmed by Francesca 2026-12-10) | 2026–present, École 42 | The team's GitHub repository, `lynyam/tokenscope` |
+| Tokenscope | Frontend, backend, UI design | 5 (from the repository's team table; confirmed by Francesca 2026-12-10) | 2026–present, École 42 | `cuycorp/tokenscope-v2`, as on her CV (Francesca's choice, 2026-12-12; before, the team's `lynyam/tokenscope`) |
 
 - (Withdrawn 2026-12-11 with the sections: the facts below stay in the CV.)
 - **Experience:** Management Solutions, UN World Food Programme, Andes Technology, Creditex (from the CV). Creditex is dated **2021–2022**, both on the site and in the CV files (Francesca's correction, 2026-12-10).
 - **Education:** École 42 (2024–now), Pontifical Catholic University of Peru (2017–2022), Newton College IB Diploma (2015–2016).
 - **Honors:** Harvard Model UN honourable mention (2013); "Selected for a half scholarship to United World College, India: one of 500 applicants chosen across Peru" (2015).
-- The agent drafts all text in both languages from the CV, the interview and the prototype's draft Stories. It must not invent facts: a section without facts is omitted. Francesca reviews the text before it goes live.
+- The agent drafts all text from the CV, the interview and the prototype's draft Stories. It must not invent facts: a section without facts is omitted. Francesca reviews the text before it goes live.
 
 ## Testing Decisions
 
@@ -216,17 +214,17 @@ The page uses its Project's Accent Colour for highlights, never for body text, b
 
 What to cover:
 
-- **Every page** in both languages opens directly by its address, with no console errors, and has its title, description and main text with JavaScript turned off.
+- **Every page** opens directly by its address, with no console errors, and has its title, description and main text with JavaScript turned off.
 - **Scenes:** appear in order; a click on each opens the right Project, including straight after a morph; coming back lands on the same Scene; "View project" works by keyboard.
 - **Hero:** shows the name; the word changes; the name does not move.
-- **Language:** switching keeps the same page; missing French falls back to English.
+- **Language:** no page offers or points to another one.
 - **Look:** Night on both a light and a dark system.
 - **Phones:** Scenes are still; no sideways scrolling; the whole header shows.
 - **Contact:** required fields are enforced; success and failure are both shown, and a failure keeps the text. The form service is always faked, so tests never send real messages.
 - **Project pages:** sections in order, empty ones absent, previous and next wrap around.
-- **CV:** the link opens the real file, marked as English in both languages.
+- **CV:** the link opens the real file.
 - **Content errors:** building with a deliberately broken Project fails and names the file. This uses the same seam, since the build is its first half.
-- **Adding a Project:** building with an extra Project folder gives it its own page in both languages.
+- **Adding a Project:** building with an extra Project folder gives it its own page.
 
 Prior art: none in the codebase yet. This suite sets the pattern.
 
@@ -248,12 +246,12 @@ Prior art: none in the codebase yet. This suite sets the pattern.
 
 Francesca will supply these in a later session. None of this blocks building. The first item blocks publishing.
 
-- (Supplied 2026-12-12: one CV, in English, without the phone number. There is no French one.)
+- (Supplied 2026-12-12: one CV, in English, without the phone number.)
 - ~~A photo for About.~~ Supplied 2026-12-11.
 - Robot Playground: photos or videos of the arms, and its Build, Testing and Results once they exist. (Year, tools, links and the first Story sections came from its repository on 2026-12-10, ticket 05.)
 - Tokenscope: a review of the Story drafted from the team's repository (ticket 05).
 - Textile Inspection: the Problem, Constraints and Testing sections.
-- A GoatCounter account. (LinkedIn address and Formspree form: supplied 2026-12-12.)
+- A GoatCounter account, when she takes up ticket 12. (LinkedIn address and Formspree form: supplied 2026-12-12.)
 
 ### Privacy
 
