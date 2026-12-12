@@ -9,3 +9,6 @@ export const FIXTURE_PROJECTS_DIR = 'tests/content/projects'
 export const FIXTURE_BUILD_DIR = 'build-fixtures'
 export const FIXTURE_PORT = PREVIEW_PORT + 1
 export const FIXTURE_SITE = `http://localhost:${FIXTURE_PORT}${BASE_PATH}`
+
+/** The GoatCounter code the fixture build counts with, so no test needs Francesca's own. */
+export const FIXTURE_GOATCOUNTER = 'fixture-site'

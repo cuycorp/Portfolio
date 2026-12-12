@@ -207,9 +207,16 @@ test('only Featured Projects become Scenes', async ({ page }) => {
 })
 
 test('on a machine too slow for the morph, the dots spread wider', async ({ page }) => {
-  // A processor slowed fourfold keeps the morph below 30 frames a second.
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  // Losing 50 ms of every frame leaves at most 20 frames a second, however fast the
+  // machine running the test: below the 30 the morph asks for.
+  await page.addInitScript(() => {
+    const busy = () => {
+      const start = performance.now()
+      while (performance.now() - start < 50);
+      requestAnimationFrame(busy)
+    }
+    requestAnimationFrame(busy)
+  })
   await page.goto('en/')
   await sceneOf(page, SCENES[0].en).scrollIntoViewIfNeeded()
   const spacing = () => page.locator('canvas[data-spacing]').getAttribute('data-spacing').then(Number)

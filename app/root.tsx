@@ -4,6 +4,7 @@ import './app.css'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 import { Header } from './components/Header'
 import { useLang } from './i18n'
+import { useCountedVisits } from './visits'
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const lang = useLang()
@@ -25,6 +26,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  useCountedVisits()
   return (
     <>
       <Header />

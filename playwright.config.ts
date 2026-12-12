@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 import { BASE_PATH, PREVIEW_PORT } from './site.config.ts'
-import { FIXTURE_BUILD_DIR, FIXTURE_PORT, FIXTURE_PROJECTS_DIR, FIXTURE_SITE } from './tests/fixture-site.ts'
+import { FIXTURE_BUILD_DIR, FIXTURE_GOATCOUNTER, FIXTURE_PORT, FIXTURE_PROJECTS_DIR, FIXTURE_SITE } from './tests/fixture-site.ts'
 
 const url = `http://localhost:${PREVIEW_PORT}${BASE_PATH}`
 
@@ -23,7 +23,7 @@ export default defineConfig({
     {
       // The same site, built from fixture Projects (see tests/fixture-site.ts).
       command: `npm run build && node scripts/serve-pages.mjs ${FIXTURE_BUILD_DIR}/client ${FIXTURE_PORT}`,
-      env: { PROJECTS_DIR: FIXTURE_PROJECTS_DIR, BUILD_DIR: FIXTURE_BUILD_DIR },
+      env: { PROJECTS_DIR: FIXTURE_PROJECTS_DIR, BUILD_DIR: FIXTURE_BUILD_DIR, GOATCOUNTER: FIXTURE_GOATCOUNTER },
       url: FIXTURE_SITE,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
